@@ -72,7 +72,7 @@
     input::placeholder,textarea::placeholder { color:var(--muted)!important;opacity:1; }
     input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible { outline:2px solid var(--gold)!important;outline-offset:2px; }
     .tab-btn { min-width:0;min-height:44px; }
-    .tab-btn > span:first-child { white-space:normal;overflow:visible;text-overflow:clip;text-align:center;line-height:1.5; }
+    .tab-btn .tab-label,.tab-btn > span:first-child { white-space:normal;overflow:visible;text-overflow:clip;text-align:center;line-height:1.5; }
     .tab-btn.bg-white { background:var(--gold)!important;color:var(--navy)!important; }
     .tab-btn.bg-white .tab-count { background:rgba(8,27,45,.14)!important;color:var(--navy)!important; }
     .filter-pill.bg-slate-900 { background:var(--gold)!important;color:var(--navy)!important; }
@@ -118,7 +118,7 @@
       </div>
 
       <!-- 3 Clean Top Tabs -->
-      <nav aria-label="الأقسام الرئيسية" class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+      <nav id="sectionNav" aria-label="الأقسام الرئيسية" class="grid gap-1.5 bg-slate-100 p-1 rounded-2xl" style="grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))">
         <button type="button" data-tab="pharmacies" onclick="switchTab('pharmacies')"
           class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
           <span class="truncate">فرص صيدليات في عمّان</span>
@@ -143,7 +143,7 @@
   <!-- Main Content -->
   <main class="max-w-4xl mx-auto px-4 pt-4">
     <div class="radar-caption flex items-center justify-between flex-wrap gap-2 mb-3">
-      <span>التحديث من Google Sheets كل دقيقة أثناء فتح اللوحة</span>
+      <span>التحديث كل دقيقة • الأقسام الجديدة تُضاف من Dashboard_Config</span>
       <a href="https://docs.google.com/spreadsheets/d/1-4yRF5gmr3YgQRX01ZGWqPuHnHFn0ELVI0cQc51SaaY/edit" target="_blank" rel="noopener noreferrer">فتح مصدر البيانات</a>
     </div>
 
@@ -207,12 +207,17 @@
 
   <script>
     const SHEET_ID = '1-4yRF5gmr3YgQRX01ZGWqPuHnHFn0ELVI0cQc51SaaY';
-    const TABS = {
-      pharmacies: { sheet: 'Listings', label: 'فرص صيدليات في عمّان' },
-      speakers:   { sheet: 'Speaker_Calls', label: 'فرص السبيكنج' },
-      deals:      { sheet: 'Electronics_Deals', label: 'آخر العروض في عمّان' }
+    const BASE_TABS = {
+      pharmacies: { sheet: 'Listings', label: 'فرص صيدليات في عمّان', icon:'cross' },
+      speakers:   { sheet: 'Speaker_Calls', label: 'فرص السبيكنج', icon:'mic' },
+      deals:      { sheet: 'Electronics_Deals', label: 'آخر العروض في عمّان', icon:'tag' }
     };
 
+    let TABS = {...BASE_TABS};
+    const CONFIG_SHEET = 'Dashboard_Config';
+    const ICONS = new Set(['cross','mic','tag','briefcase','calendar','book-open','graduation-cap','shopping-cart','map-pin','building-2','globe','star','bell','users','file-text','search','heart','circle-dollar-sign','gift','plane','house','car','laptop','lightbulb','chart-bar','folder']);
+    const GENERIC_FIELDS = {Title_Column:'Title',Description_Column:'Description',URL_Column:'URL',Price_Column:'Price',Status_Column:'Status',ID_Column:'ID'};
+    let registryOK = false;
     const SEED_PHARMACIES = [
       {
         ID: '1',
@@ -325,7 +330,7 @@
     function safeURL(value) {
       try { const u=new URL(String(value)); return ['https:', 'http:'].includes(u.protocol) ? u.href : ''; } catch {return '';}
     }
-    function parseCSV(text) {
+    function parseCSV(text, requiredHeaders = ["ID","Status"]) {
       const rows = [];
       let row = [], cell = '', inQuotes = false;
       const clean = text.replace(/^\uFEFF/, '');
@@ -352,9 +357,9 @@
       }
       if (!rows.length) throw new Error('Empty CSV');
       const headers = rows[0].map(h => h.trim());
-      if (!headers.includes('ID') || !headers.includes('Status')) throw new Error('Unexpected CSV schema');
+      if (!requiredHeaders.every(h=>headers.includes(h))) throw new Error('Unexpected CSV schema');
       return rows.slice(1).map(r => {
-        const obj = {};
+        const obj = Object.create(null);
         headers.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); });
         return obj;
       }).filter(obj => Object.values(obj).some(v => v !== ''));
@@ -365,7 +370,7 @@
       const expiredTerms = ['غير متوفر', 'منتهي', 'منتهية', 'مغلق', 'مغلقة', 'محذوف', 'مباع', 'expired', 'closed', 'unavailable', 'sold', 'ended', 'inactive'];
       if (expiredTerms.some(t => st.includes(t))) return true;
 
-      if (tabKey === 'speakers' && item.Deadline) {
+      if ((tabKey === 'speakers' || TABS[tabKey]?.generic) && item.Deadline) {
         const m = String(item.Deadline).match(/^(\d{4})-(\d{2})-(\d{2})$/);
         if (m) {
           const deadlineDate = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59);
@@ -385,7 +390,7 @@
       return `${tabKey}:${item.ID || item.Listing_URL || item.Apply_URL || item.Deal_URL || item.Event_Name || item.Product_Name || item.Area}`;
     }
 
-    async function fetchSheetTab(sheetName) {
+    async function fetchSheetTab(sheetName, requiredHeaders) {
       const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
       const res = await fetch(url, { cache: 'no-store', mode:'cors', signal:AbortSignal.timeout(20000) });
       if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -393,7 +398,56 @@
       if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<html')) {
         throw new Error('Sheet not public');
       }
-      return parseCSV(text);
+      return parseCSV(text, requiredHeaders);
+    }
+
+    function deriveTabs(rows) {
+      const newTabs = {...BASE_TABS};
+      const used = new Set(Object.values(BASE_TABS).map(t=>t.sheet.toLowerCase()));
+      for (const row of rows) {
+        const sheet = String(row.Sheet_Name || '').trim();
+        const label = String(row.Label || '').trim();
+        if (!sheet || !label || sheet.toLowerCase()===CONFIG_SHEET.toLowerCase() || !/^(true|yes|1|نعم|enabled)$/i.test(String(row.Enabled||'').trim())) continue;
+        const icon = ICONS.has(row.Icon) ? row.Icon : 'folder';
+        const builtin = Object.keys(BASE_TABS).find(k => BASE_TABS[k].sheet.toLowerCase()===sheet.toLowerCase());
+        if (builtin) { newTabs[builtin] = {...BASE_TABS[builtin], label, icon}; continue; }
+        if (used.has(sheet.toLowerCase())) continue;
+        used.add(sheet.toLowerCase());
+        const fields = {};
+        for (const [key,value] of Object.entries(GENERIC_FIELDS)) fields[key] = String(row[key]||value).trim();
+        newTabs['sheet:'+sheet] = {sheet,label,icon,generic:true,...fields};
+      }
+      return newTabs;
+    }
+
+    function refreshNavigation() {
+      const nav=document.getElementById('sectionNav');
+      if (!TABS[state.activeTab]) {state.activeTab='pharmacies';state.filter='all';document.getElementById('searchInput').value='';}
+      for (const key of Object.keys(TABS)) {
+        if (!Array.isArray(state.data[key])) state.data[key]=[];
+        if (!state.syncByTab[key]) state.syncByTab[key]='waiting';
+      }
+      nav.replaceChildren();
+      for (const [key,t] of Object.entries(TABS)) {
+        const button=document.createElement('button');button.type='button';button.dataset.tab=key;button.className='tab-btn';
+        const icon=document.createElement('i');icon.dataset.lucide=t.icon||'folder';icon.className='w-4 h-4 shrink-0';icon.setAttribute('aria-hidden','true');
+        const label=document.createElement('span');label.textContent=t.label;label.className='tab-label';
+        const count=document.createElement('span');count.className='tab-count';count.id='count-'+key;count.textContent=String(state.data[key].length);
+        button.append(icon,label,count);button.addEventListener('click',()=>switchTab(key));nav.appendChild(button);
+      }
+      updateActiveStyles();
+      if(window.lucide) lucide.createIcons();
+    }
+
+    function normalizeGeneric(t,row,index) {
+      const val=(name)=>String(row[name]||'').trim();
+      const title=val(t.Title_Column);
+      const link=safeURL(val(t.URL_Column));
+      const desc=String(t.Description_Column||'').split(',').map(x=>x.trim()).filter(Boolean).map(val).filter(Boolean).join(' • ');
+      const id=val(t.ID_Column)||link||title;
+      if (!title) return null;
+      const price=val(t.Price_Column);
+      return {ID:id, Title:title, Description:desc, Listing_URL:link, Price:price && /_JOD$/i.test(t.Price_Column) && !/د\.?أ|JOD/i.test(price) ? price+' د.أ' : price, Status:val(t.Status_Column)||'نشط', First_Seen_Date:val('First_Seen_Date'),Last_Checked_Date:val('Last_Checked_Date'), Deadline:val('Valid_Until')||val('Deadline')};
     }
 
     function setSyncUI(status, text) {
@@ -419,8 +473,18 @@
       lastSyncAttempt = Date.now();
       setSyncUI('loading', 'جاري التحديث من الجدول...');
       try {
+        try {
+          const config = await fetchSheetTab(CONFIG_SHEET,['Sheet_Name','Label','Enabled']);
+          const next = deriveTabs(config);
+          if (JSON.stringify(next)!==JSON.stringify(TABS)) { TABS=next;refreshNavigation(); }
+          registryOK=true;
+        } catch(err) { registryOK=false; }
         const keys = Object.keys(TABS);
-        const results = await Promise.allSettled(keys.map(k => fetchSheetTab(TABS[k].sheet)));
+        const results = await Promise.allSettled(keys.map(async k => {
+          const t=TABS[k];
+          const rows=await fetchSheetTab(t.sheet,t.generic?[t.Title_Column]:undefined);
+          return t.generic ? rows.map((row,index)=>normalizeGeneric(t,row,index)).filter(Boolean) : rows;
+        }));
         let liveCount = 0;
         results.forEach((res, idx) => {
           const key = keys[idx];
@@ -434,11 +498,11 @@
           } else state.syncByTab[key] = 'error';
         });
         const nowStr = new Date().toLocaleTimeString('ar-JO', {hour:'2-digit', minute:'2-digit',second:'2-digit'});
-        if (liveCount === keys.length) {
+        if (liveCount === keys.length && registryOK) {
           setSyncUI('live', 'محدّث تلقائياً • ' + nowStr);
-          if (manual) showToast('تم تحديث الأقسام الثلاثة');
+          if (manual) showToast('تم تحديث جميع الأقسام');
         } else if (liveCount) {
-          setSyncUI('partial', 'تم تحديث ' + liveCount + '/3 أقسام • ' + nowStr);
+          setSyncUI('partial', 'تم تحديث ' + liveCount + '/' + keys.length + ' أقسام'+(registryOK?'':' • تعذّر تحديث إعدادات الأقسام')+' • '+nowStr);
           if (manual) showToast('تعذّر تحديث بعض الأقسام؛ سنعيد المحاولة تلقائياً');
         } else {
           setSyncUI('offline', 'تعذّر الاتصال • عرض آخر بيانات متاحة');
@@ -697,6 +761,26 @@
       `;
     }
 
+    function renderGenericCard(item,idx,tab) {
+      const key=getItemKey(tab,item), isFav=!!state.favorites[key];
+      const {primaryBadge,datePill}=renderStatusBadges(item);
+      return `<article class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">${primaryBadge}
+            <button type="button" data-action="favorite" data-key="${escapeHTML(key)}" aria-label="حفظ في المفضلة" class="w-8 h-8 rounded-full flex items-center justify-center ${isFav?'bg-amber-50 text-amber-500':'text-slate-300 hover:bg-slate-50'}"><i data-lucide="star" class="w-4 h-4 ${isFav?'fill-amber-400':''}"></i></button>
+          </div>
+          <h3 class="font-extrabold text-slate-900">${escapeHTML(item.Title)}</h3>
+          ${item.Price? `<span class="inline-block font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-lg">${escapeHTML(item.Price)}</span>`:''}
+          <p class="text-sm text-slate-600 leading-relaxed line-clamp-3">${escapeHTML(item.Description)}</p>
+        </div>
+        <div class="border-t border-slate-100 pt-3 space-y-2">${datePill}
+          <div class="flex items-center gap-2">
+          ${item.Listing_URL ? `<a href="${escapeHTML(item.Listing_URL)}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2 px-3 rounded-xl bg-brand-600 text-xs font-bold">فتح الرابط</a>`:''}
+          <button type="button" data-action="detail" data-tab-key="${escapeHTML(tab)}" data-index="${idx}" class="py-2 px-3.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">التفاصيل</button></div>
+        </div>
+      </article>`;
+    }
+
     function getFilteredItems() {
       const tab = state.activeTab;
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -746,7 +830,8 @@
         container.innerHTML = list.map(({ item, origIdx }) => {
           if (tab === 'pharmacies') return renderPharmacyCard(item, origIdx);
           if (tab === 'speakers') return renderSpeakerCard(item, origIdx);
-          return renderDealCard(item, origIdx);
+          if (tab==='deals') return renderDealCard(item,origIdx);
+          return renderGenericCard(item,origIdx,tab);
         }).join('');
       }
 
@@ -793,7 +878,7 @@
           </div>
           ${item.Pitch_Angle ? `<div class="bg-indigo-50/60 p-3.5 rounded-2xl text-xs text-slate-800"><strong class="block text-indigo-900 mb-1">زاوية الطرح المقترحة:</strong>${escapeHTML(item.Pitch_Angle)}</div>` : ''}
         `;
-      } else {
+      } else if (tabKey==='deals') {
         rows = `
           <div>
             <h3 class="text-lg font-extrabold text-slate-900">${escapeHTML(item.Product_Name || '')}</h3>
@@ -806,7 +891,12 @@
           </div>
           ${item.Notes ? `<p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-2xl">${escapeHTML(item.Notes)}</p>` : ''}
         `;
+      } else {
+        rows = `<h3 class="text-lg font-extrabold text-slate-900">${escapeHTML(item.Title)}</h3>
+          ${item.Price ? `<p class="font-bold text-brand-700">${escapeHTML(item.Price)}</p>`:''}
+          <div class="bg-slate-50 rounded-xl p-3.5 whitespace-pre-line">${escapeHTML(item.Description||'لا يوجد وصف إضافي')}</div>`;
       }
+
 
       document.getElementById('modalBody').innerHTML = `
         ${rows}
@@ -877,9 +967,11 @@
       if (button.dataset.action === 'favorite') toggleFav(button.dataset.key);
       if (button.dataset.action === 'copy') copyText(button.dataset.value);
       if (button.dataset.action === 'save-note') saveNote(button.dataset.key);
+      if (button.dataset.action === 'detail') openModal(button.dataset.tabKey,Number(button.dataset.index));
     });
     // Init
     migrateLegacy();
+    refreshNavigation();
     updateTabCounts();
     updateActiveStyles();
     renderCurrentTab();
