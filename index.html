@@ -149,7 +149,7 @@
     .compact-discount{font-size:10px;background:#81374e;color:#ffe1e7;padding:2px 6px;border-radius:8px;font-weight:800;}
     .compact-actions{display:flex;gap:5px;justify-content:space-between;align-items:stretch;border-top:1px solid var(--line);padding-top:9px;margin-top:auto;}
     .compact-actions a,.compact-actions button{display:flex;justify-content:center;align-items:center;gap:4px;text-align:center;border-radius:7px;padding:7px 6px;font-size:11px;font-weight:800;line-height:1.35;min-width:0;}
-    .compact-actions a{background:var(--gold);color:var(--navy);flex:1;}.compact-actions a.search-link{background:var(--deep);color:var(--gold-light);border:1px solid var(--line);}
+    .compact-actions a{background:var(--gold);color:var(--navy);flex:1;}
     .compact-actions button{background:var(--deep);color:var(--ink);border:1px solid var(--line);flex:1;}
     .compact-actions svg{width:12px;height:12px;flex-shrink:0;}
     .compact-date{font-size:10px;color:var(--muted);margin-top:2px;}
@@ -1059,25 +1059,28 @@
     const VERIFIED_PRICE_NOTES = {'DNA Jordan|سماعة JBL Go 4 Ultra-Portable مقاومة للماء IP67 بلوتوث 5.3':'تغير السعر في صفحة المنتج إلى 47.20 د.أ عند التحقق في 28 ديسمبر؛ السعر الظاهر في الرادار هو المرصود سابقاً.'};
     function productKey(item){return cleaned(item.Store)+'|'+cleaned(item.Product_Name);}
     function originalLink(item){return safeURL(item.Listing_URL||item.Apply_URL||item.Deal_URL||item.Ticket_URL||'');}
+    function isSpecificLink(value){
+      if(!value)return false;
+      const u=new URL(value),path=u.pathname.toLowerCase().replace(/\/+$|^\/+/g,'');
+      const host=u.hostname.toLowerCase().replace(/^www\./,'');
+      if(/(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(host))return false;
+      if(/(?:^|\/)(?:search|results)(?:\/|$)/.test(path)&&!/(?:^|\/)search\/\d+(?:\/|$)/.test(path))return false;
+      if(!path||/^(en|ar|jo|jordan|home|index\.php)$/.test(path))return false;
+      if(/(?:^|\/)(?:collections|categories|category|discounts|special|offers\/shop|calculate-your-installment|flights|concerts-january-|all)(?:\/|$)/.test(path)||/concerts-january-/.test(path))return false;
+      if(/(?:^|\/)index\.php$|(?:^|\/)program\.php$|(?:^|\/)offers$|(?:^|\/)wellness\/spa\.html$|(?:^|\/)spa$|(?:^|\/)jordan$/.test(path))return false;
+      if(host==='eventbrite.com'&&path.startsWith('d/'))return false;
+      if(host==='thisisamman.com'||host==='blog.tipntag.com')return false;
+      if(/opensooq\.com$/.test(host)&&!/(?:^|\/)search\/\d+(?:\/|$)/.test(path))return false;
+      if(/bayut\.jo$/.test(host)&&!/(?:property\/details-|property\/|listing\/)/.test(path))return false;
+      return true;
+    }
     function itemLink(tab,item,model){
-      const explicit=safeURL(item.Product_URL||item.Direct_URL||item.Offer_URL||item.Booking_URL);
-      const verified=tab==='deals'?safeURL(VERIFIED_PRODUCT_LINKS[productKey(item)]):safeURL(VERIFIED_OFFER_LINKS[cleaned(item.Venue_Name)+'|'+cleaned(item.Offer_Title)]);
       const source=originalLink(item);
-      if(verified||explicit)return {url:verified||explicit,label:tab==='deals'?'فتح المنتج':'فتح العرض',direct:true,source};
-      let direct=false;
-      if(source){
-        const u=new URL(source);
-        direct=tab==='pharmacies' || /\/(?:products?|product-details|events?|offers)\/[^/]+/i.test(u.pathname)&&!(/\/offers\/shop\//i.test(u.pathname)) || /\/search\/\d+/.test(u.pathname) || /\/diningout\/[^/]+/.test(u.pathname) || /\/offers\/buffet/.test(u.pathname);
-        if(/\/collections\/|\/discounts\/?$|\/special\/|\/calculate-your-installment|\/offers\/shop\/|\/wellness\/spa\.html|\/flights\/|\/index\.php|\/concerts-january-|\/jordan\/?$|\/all\/?$/.test(u.pathname))direct=false;
-        if(u.hostname.includes('thisisamman.com'))direct=false;
-      }
-      if(source&&direct)return {url:source,label:tab==='speakers'?'رابط الفعالية':tab==='deals'?'فتح المنتج':TABS[tab]?.sheet==='Amman_Celebrations'?'رابط الحجز':'فتح العرض',direct:true,source};
-      const query=[model?.title,model?.meta,tab==='deals'?'':model?.hint].filter(Boolean).join(' ').slice(0,280);
-      if(query){
-        const host=tab==='deals'&&source?new URL(source).hostname:'';
-        return {url:'https://www.google.com/search?q='+encodeURIComponent((host?'site:'+host+' ':'')+query),label:tab==='deals'?'بحث عن المنتج':'بحث عن العرض',direct:false,source};
-      }
-      return {url:source,label:'عرض المصدر',direct:false,source};
+      const explicit=[item.Product_URL,item.Direct_URL,item.Offer_URL,item.Booking_URL].map(safeURL).find(isSpecificLink);
+      const verified=tab==='deals'?safeURL(VERIFIED_PRODUCT_LINKS[productKey(item)]):safeURL(VERIFIED_OFFER_LINKS[cleaned(item.Venue_Name)+'|'+cleaned(item.Offer_Title)]);
+      const url=explicit||(isSpecificLink(source)?source:'')||verified||'';
+      const label=tab==='deals'?'فتح المنتج':tab==='speakers'?'رابط الفعالية':'فتح العرض';
+      return {url,label,direct:!!url,source};
     }
     const nonblank=v=>cleaned(v)&&!/^غير محدد$|^ساري حالياً$/.test(cleaned(v));
     function formatPrice(v) {
@@ -1242,7 +1245,7 @@
         ${cardPrice(i,m)}
         ${VERIFIED_PRICE_NOTES[productKey(i)]?`<div class="compact-date">تغير السعر لدى المتجر • راجع التفاصيل</div>`:''}
         <div class="compact-actions"><button type="button" data-action="detail" data-tab-key="${escapeHTML(tab)}" data-index="${idx}">التفاصيل</button>
-        ${link.url?`<a class="${link.direct?'':'search-link'}" href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)} <i data-lucide="external-link"></i></a>`:''}</div>
+        ${link.url?`<a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)} <i data-lucide="external-link"></i></a>`:''}</div>
         ${viewed?`<button type="button" class="read-restore" data-action="mark-unread">إعادة إلى غير المقروء</button>`:''}
       </article>`;
     }
@@ -1364,7 +1367,7 @@
         ${model.hint?`<div class="detail-hero"><h4>${escapeHTML(model.hero)}</h4><p>${escapeHTML(model.hint)}</p></div>`:''}
         ${model.fields.length?`<div class="detail-facts">${model.fields.map(([label,value])=>`<div class="detail-fact"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join('')}</div>`:''}
         ${model.notes.map(([label,note])=>`<section class="detail-note"><h4>${escapeHTML(label)}</h4><p>${escapeHTML(note)}</p></section>`).join('')}
-        ${!link.direct&&link.source?`<p class="muted-text">لا يوجد رابط مفرد موثّق لهذا العرض في المصدر الحالي. <a class="detail-source" href="${escapeHTML(link.source)}" target="_blank" rel="noopener noreferrer">فتح صفحة المصدر</a></p>`:''}`;
+        ${!link.direct?`<p class="muted-text">الرابط المباشر لهذا العرض غير متوفر في البيانات الحالية.${link.source?` <a class="detail-source" href="${escapeHTML(link.source)}" target="_blank" rel="noopener noreferrer">فتح صفحة المصدر</a>`:''}</p>`:''}`;
 
 
       document.getElementById('modalBody').innerHTML = `
