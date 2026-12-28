@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>رادار الفرص | عمّان والخليج</title>
+  <title>رادار عمّان</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -89,20 +89,40 @@
     .radar-caption a { color:var(--gold-light);text-decoration:underline;text-underline-offset:3px; }
     @media(max-width:480px) { .tab-btn { padding-inline:4px!important; font-size:11px!important; } #cardsContainer article { padding:15px!important; } #syncStatusText { font-size:10px; } }
 
+
+    .radar-layout { display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start; }
+    .radar-sidebar { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; position:sticky;top:132px;max-height:calc(100vh - 146px);overflow:auto; }
+    .sidebar-header {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px;}
+    .sidebar-header h2 {font-size:20px;font-weight:800;line-height:1.4;}
+    .sidebar-eyebrow {font-size:11px;color:var(--gold-light);font-weight:700;}
+    .reset-filters {font-size:11px;font-weight:700;color:var(--gold-light);border:1px solid var(--line);padding:7px 9px;border-radius:8px;white-space:nowrap;}
+    .reset-filters:hover {background:var(--deep);}
+    .sidebar-count {color:var(--muted);font-size:12px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px;}
+    .facet-controls {display:grid;gap:13px;}
+    .facet-control {display:grid;gap:6px;min-width:0;}
+    .facet-control label,.facet-label {font-size:12px;color:var(--ink);font-weight:700;}
+    .facet-control select,.facet-control input {width:100%;min-width:0;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;font-size:12px;}
+    .facet-price {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;}
+    .facet-hint {font-size:10px;line-height:1.5;color:var(--muted);}
+    .radar-results {min-width:0;}
+    #cardsContainer article {min-width:0;overflow-wrap:anywhere;}
+    @media(max-width:850px) {.radar-layout {grid-template-columns:minmax(0,1fr);gap:14px;} .radar-sidebar {position:static;max-height:none;padding:12px;} .facet-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .price-group{grid-column:1/-1;} }
+    @media(max-width:420px){.facet-controls{grid-template-columns:1fr;}.price-group{grid-column:auto;} .radar-sidebar{padding:12px;} .tab-btn{font-size:11px!important;} }
+
   </style>
 </head>
 <body class="min-h-screen pb-10">
 
   <!-- Slim Sticky Top Header & 3 Main Tabs -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-4xl mx-auto px-4 pt-3 pb-2.5">
+    <div class="max-w-7xl mx-auto px-4 pt-3 pb-2.5">
       <div class="flex items-center justify-between gap-3 mb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-600/20 shrink-0">
             <i data-lucide="radar" class="w-5 h-5"></i>
           </div>
           <div>
-            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">رادار الفرص</h1>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">رادار عمّان</h1>
             <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
               <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
               <span id="syncStatusText" role="status" aria-live="polite">جاري التحديث التلقائي...</span>
@@ -121,19 +141,19 @@
       <nav id="sectionNav" aria-label="الأقسام الرئيسية" class="grid gap-1.5 bg-slate-100 p-1 rounded-2xl" style="grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))">
         <button type="button" data-tab="pharmacies" onclick="switchTab('pharmacies')"
           class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
-          <span class="truncate">فرص صيدليات في عمّان</span>
+          <span class="truncate">صيدليات للبيع</span>
           <span id="count-pharmacies" class="tab-count text-[11px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
         </button>
 
         <button type="button" data-tab="speakers" onclick="switchTab('speakers')"
           class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
-          <span class="truncate">فرص السبيكنج</span>
+          <span class="truncate">فرص التحدث</span>
           <span id="count-speakers" class="tab-count text-[11px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
         </button>
 
         <button type="button" data-tab="deals" onclick="switchTab('deals')"
           class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
-          <span class="truncate">آخر العروض في عمّان</span>
+          <span class="truncate">الأجهزة والإلكترونيات</span>
           <span id="count-deals" class="tab-count text-[11px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
         </button>
       </nav>
@@ -141,21 +161,15 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-4xl mx-auto px-4 pt-4">
-    <div class="radar-caption flex items-center justify-between flex-wrap gap-2 mb-3">
-      <span>التحديث كل دقيقة • الأقسام الجديدة تُضاف من Dashboard_Config</span>
-      <a href="https://docs.google.com/spreadsheets/d/1-4yRF5gmr3YgQRX01ZGWqPuHnHFn0ELVI0cQc51SaaY/edit" target="_blank" rel="noopener noreferrer">فتح مصدر البيانات</a>
-    </div>
-
-    <!-- Minimal Search + Quick Filter Pills -->
-    <section class="mb-4 space-y-2.5">
-      <div class="relative">
-        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-        <input id="searchInput" type="search" oninput="renderCurrentTab()"
-          placeholder="ابحث بالمنطقة، اسم الفعالية، المتجر، أو السعر..."
-          class="w-full bg-white border border-slate-200 rounded-2xl pr-10 pl-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition shadow-xs" />
-      </div>
-
+  <main class="max-w-7xl mx-auto px-4 pt-4">
+    <div class="radar-layout">
+      <aside class="radar-sidebar" aria-label="فلاتر القسم">
+        <div class="sidebar-header"><div><div class="sidebar-eyebrow">تخصيص العرض</div><h2>الفلاتر</h2></div><button id="resetFacets" type="button" class="reset-filters">مسح الفلاتر</button></div>
+        <div class="sidebar-count" id="resultCount" aria-live="polite"></div>
+        <div id="facetControls" class="facet-controls"></div>
+      </aside>
+      <div class="radar-results">
+      <section class="mb-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           <button type="button" data-filter="all" onclick="setFilter('all')"
@@ -186,6 +200,8 @@
       <h2 id="emptyTitle" class="text-base font-bold text-slate-800 mb-1">لا توجد فرص نشطة حالياً</h2>
       <p id="emptyDesc" class="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed"></p>
     </section>
+      </div>
+    </div>
   </main>
 
   <!-- Lightweight Details Modal -->
@@ -208,14 +224,14 @@
   <script>
     const SHEET_ID = '1-4yRF5gmr3YgQRX01ZGWqPuHnHFn0ELVI0cQc51SaaY';
     const BASE_TABS = {
-      pharmacies: { sheet: 'Listings', label: 'فرص صيدليات في عمّان', icon:'cross' },
-      speakers:   { sheet: 'Speaker_Calls', label: 'فرص السبيكنج', icon:'mic' },
-      deals:      { sheet: 'Electronics_Deals', label: 'آخر العروض في عمّان', icon:'tag' }
+      pharmacies: { sheet: 'Listings', label: 'صيدليات للبيع', icon:'cross' },
+      speakers:   { sheet: 'Speaker_Calls', label: 'فرص التحدث', icon:'mic' },
+      deals:      { sheet: 'Electronics_Deals', label: 'الأجهزة والإلكترونيات', icon:'tag' }
     };
 
     let TABS = {...BASE_TABS};
     const CONFIG_SHEET = 'Dashboard_Config';
-    const ICONS = new Set(['cross','mic','tag','briefcase','calendar','book-open','graduation-cap','shopping-cart','map-pin','building-2','globe','star','bell','users','file-text','search','heart','circle-dollar-sign','gift','plane','house','car','laptop','lightbulb','chart-bar','folder']);
+    const ICONS = new Set(['utensils','dumbbell','shopping-basket','hotel','coffee','cross','mic','tag','briefcase','calendar','book-open','graduation-cap','shopping-cart','map-pin','building-2','globe','star','bell','users','file-text','search','heart','circle-dollar-sign','gift','plane','house','car','laptop','lightbulb','chart-bar','folder']);
     const GENERIC_FIELDS = {Title_Column:'Title',Description_Column:'Description',URL_Column:'URL',Price_Column:'Price',Status_Column:'Status',ID_Column:'ID'};
     let registryOK = false;
     const SEED_PHARMACIES = [
@@ -284,6 +300,7 @@
     const state = {
       activeTab: 'pharmacies',
       filter: 'all',
+      facets: Object.create(null),
       data: {
         pharmacies: [...SEED_PHARMACIES],
         speakers: [],
@@ -402,7 +419,7 @@
     }
 
     function deriveTabs(rows) {
-      const newTabs = {...BASE_TABS};
+      const newTabs = {};
       const used = new Set(Object.values(BASE_TABS).map(t=>t.sheet.toLowerCase()));
       for (const row of rows) {
         const sheet = String(row.Sheet_Name || '').trim();
@@ -417,12 +434,13 @@
         for (const [key,value] of Object.entries(GENERIC_FIELDS)) fields[key] = String(row[key]||value).trim();
         newTabs['sheet:'+sheet] = {sheet,label,icon,generic:true,...fields};
       }
+      for (const [key,value] of Object.entries(BASE_TABS)) if (!newTabs[key]) newTabs[key]=value;
       return newTabs;
     }
 
     function refreshNavigation() {
       const nav=document.getElementById('sectionNav');
-      if (!TABS[state.activeTab]) {state.activeTab='pharmacies';state.filter='all';document.getElementById('searchInput').value='';}
+      if (!TABS[state.activeTab]) {state.activeTab='pharmacies';state.filter='all';}
       for (const key of Object.keys(TABS)) {
         if (!Array.isArray(state.data[key])) state.data[key]=[];
         if (!state.syncByTab[key]) state.syncByTab[key]='waiting';
@@ -440,14 +458,14 @@
     }
 
     function normalizeGeneric(t,row,index) {
-      const val=(name)=>String(row[name]||'').trim();
+      const val=(name)=>String(row[name]??'').trim();
       const title=val(t.Title_Column);
       const link=safeURL(val(t.URL_Column));
       const desc=String(t.Description_Column||'').split(',').map(x=>x.trim()).filter(Boolean).map(val).filter(Boolean).join(' • ');
       const id=val(t.ID_Column)||link||title;
       if (!title) return null;
       const price=val(t.Price_Column);
-      return {ID:id, Title:title, Description:desc, Listing_URL:link, Price:price && /_JOD$/i.test(t.Price_Column) && !/د\.?أ|JOD/i.test(price) ? price+' د.أ' : price, Status:val(t.Status_Column)||'نشط', First_Seen_Date:val('First_Seen_Date'),Last_Checked_Date:val('Last_Checked_Date'), Deadline:val('Valid_Until')||val('Deadline')};
+      return {...row,ID:id, Title:title, Description:desc, Listing_URL:link, Price:price && /_JOD$/i.test(t.Price_Column) && priceNum(price)!==null && !/د\.?أ|JOD/i.test(price) ? price+' د.أ' : price, Status:val(t.Status_Column)||'نشط', First_Seen_Date:val('First_Seen_Date'),Last_Checked_Date:val('Last_Checked_Date'), Deadline:val('Valid_Until')||val('Deadline')};
     }
 
     function setSyncUI(status, text) {
@@ -526,7 +544,7 @@
     function switchTab(tabKey) {
       state.activeTab = tabKey;
       state.filter = 'all';
-      document.getElementById('searchInput').value = '';
+      
       updateActiveStyles();
       renderCurrentTab();
     }
@@ -712,7 +730,8 @@
       const key = getItemKey('deals', item);
       const isFav = !!state.favorites[key];
       const { primaryBadge, datePill } = renderStatusBadges(item);
-      const pct = item.Discount_Pct ? (String(item.Discount_Pct).includes('%') ? item.Discount_Pct : `${item.Discount_Pct}%`) : '';
+      const discount = discountNum(item);
+      const pct = discount === null ? '' : `${Math.round(discount*10)/10}%`;
 
       return `
         <article class="bg-white rounded-3xl border border-slate-200/80 p-4 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-3">
@@ -771,6 +790,7 @@
           </div>
           <h3 class="font-extrabold text-slate-900">${escapeHTML(item.Title)}</h3>
           ${item.Price? `<span class="inline-block font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-lg">${escapeHTML(item.Price)}</span>`:''}
+          ${discountNum(item)!==null ? `<span class="inline-block font-bold bg-rose-600 text-white px-2 py-0.5 rounded-lg text-xs">${/حتى/.test(item.Price_JOD||'')?'خصم حتى':'خصم'} ${Math.round(discountNum(item)*10)/10}%</span>`:''}
           <p class="text-sm text-slate-600 leading-relaxed line-clamp-3">${escapeHTML(item.Description)}</p>
         </div>
         <div class="border-t border-slate-100 pt-3 space-y-2">${datePill}
@@ -781,24 +801,170 @@
       </article>`;
     }
 
-    function getFilteredItems() {
-      const tab = state.activeTab;
-      const q = document.getElementById('searchInput').value.trim().toLowerCase();
-      return state.data[tab].map((item, origIdx) => ({ item, origIdx })).filter(({ item }) => {
-        if (state.filter === 'new' && getStatusKind(item) !== 'new') return false;
-        if (state.filter === 'active' && getStatusKind(item) !== 'active') return false;
-        if (state.filter === 'fav' && !state.favorites[getItemKey(tab, item)]) return false;
-        if (q) {
-          const hay = Object.values(item).join(' ').toLowerCase();
-          if (!hay.includes(q)) return false;
+    // Structured filters, adapted to the current sheet and values.
+    const cleaned = v => String(v ?? '').trim();
+    const arabicDigits = v => cleaned(v).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/٬/g,',').replace(/٫/g,'.');
+    function priceNum(v) {
+      const x=arabicDigits(v);
+      if (!x || /%|خصم|رصيد|غير محدد|مجاني|discount/i.test(x)) return null;
+      const m=x.match(/^(?:من\s+|ابتداءً?\s+من\s+)?([0-9][0-9,]*(?:\.[0-9]+)?)/);
+      if (!m) return null;
+      const n=Number(m[1].replace(/,/g,''));return Number.isFinite(n)&&n>=0?n:null;
+    }
+    function discountNum(i) {
+      const before=priceNum(i.Price_Before_JOD), after=priceNum(i.Price_After_JOD);
+      const raw=arabicDigits(i.Discount_Pct);
+      if (raw && /^\d+(?:\.\d+)?\s*%?$/.test(raw)) {
+        let n=parseFloat(raw);
+        if (!raw.includes('%') && n>0 && (n<1 || (n===1 && before>0 && after===0))) n*=100;
+        return n>=0&&n<=100?n:null;
+      }
+      if (before>0 && after!==null && after<=before) return (before-after)*100/before;
+      const info=arabicDigits([i.Discount_Info,i.Price_JOD].filter(Boolean).join(' '));
+      const m=info.match(/(?:خصم\s*(?:حتى\s*)?|discount\s*(?:up to\s*)?)([0-9]+(?:\.[0-9]+)?)\s*%/i)||info.match(/^([0-9]+(?:\.[0-9]+)?)\s*%/);
+      if(m && Number(m[1])<=100)return Number(m[1]);return null;
+    }
+    function itemPrice(i) { return priceNum(i.Price_After_JOD || i.Price_JOD || i.Price); }
+    function catGroup(tab,i) {
+      const c=cleaned(i.Category), product=cleaned(i.Product_Name||i.Offer_Title);
+      const x=c+' '+product, sheet=TABS[tab]?.sheet;
+      if(tab==='deals') {
+        if(/مطبخ|غلاية|عجانة|فرن|مايكرو|ميكرو|kitchen/i.test(x)) return /فرن|مايكرو|ميكرو|oven|microwave|air fryer/i.test(product)?'المطبخ • الطهي والتسخين':/غلاية|عجانة|خلاط|قهوة|mixer|kettle/i.test(product)?'المطبخ • التحضير':'المطبخ';
+        if(/حمام|حلاقة|شعر|عناية|grooming|bath/i.test(x)) return 'الحمام والعناية الشخصية';
+        if(/صوت|سماعة|ساوند|تلفاز|تلفزيون|audio|speaker|headphone|TV/i.test(x)) return 'الصالون والصوتيات';
+        if(/كمبيوتر|لابتوب|إكسسوارات|اكسسوارات|شاحن|حاسوب|computer|laptop|cable/i.test(x)) return 'الكمبيوتر والإكسسوارات';
+        if(/مكنسة|تنظيف|منزل|vacuum|home/i.test(x)) return 'الأجهزة المنزلية والتنظيف';
+      }
+      if(sheet==='Grocery_Deals') {
+        if(/لحوم|لحم|دواجن|دجاج|مجمدات|سمك|meat|chicken/i.test(c)) return 'لحوم ودجاج وأسماك';
+        if(/ألبان|أجبان|بيض|حليب|dairy|eggs/i.test(c)) return 'ألبان وأجبان وبيض';
+        if(/خضار|فواكه|fruit|vegetable/i.test(c)) return 'خضار وفواكه';
+        if(/مشروب|مشروبات|قهوة|شاي|juice|drink/i.test(c)) return 'مشروبات وقهوة';
+        if(/تنظيف|مستهلكات|عناية|شامبو|clean|personal/i.test(c)) return 'تنظيف وعناية منزلية وشخصية';
+        if(/تموين|أرز|زيوت|سكر|مكسرات|rice|oil/i.test(c)) return 'مواد تموينية';
+      }
+      if(sheet==='Fitness_Spa_Deals') {
+        if(/سبا|spa|مساج/i.test(c))return 'سبا وعناية ومسابح';
+        if(/ترفيه|تسلق|بادل|bowling|padel/i.test(c+' '+product))return 'ترفيه ورياضة عائلية';
+        if(/نادي|أندية|gym|رياضة/i.test(c))return 'أندية رياضية';
+      }
+      if(sheet==='Restaurants_Deals') {
+        if(/عشاء|بوفيه|برنش|buffet|dinner|brunch/i.test(product))return 'وجبات وبوفيهات';
+        if(/كيك|حلويات|شاي|قهوة|cake|tea/i.test(product))return 'قهوة وحلويات';
+        if(/خصم|happy hour|اشتر/i.test(product))return 'خصومات وعروض خاصة';
+      }
+      if(tab==='speakers') {
+        if(/health|wellness|طبي|صحي|صحة/i.test(c))return 'الصحة والقطاع الطبي';
+        if(/AI|Tech|تقني|إلكترون|تجاري/i.test(c))return 'التقنية والابتكار';
+        if(/قياد|أعمال|entrepreneur|leadership|business/i.test(c))return 'القيادة والأعمال';
+      }
+      return c;
+    }
+    const simpleField=(i,...keys)=>keys.map(k=>cleaned(i[k])).find(Boolean)||'';
+    function regionGroup(v) {return cleaned(v).replace(/،\s*عمّان$|،\s*عمان$/,'').trim();}
+    function travelGroup(i) {const d=cleaned(i.Destination);if(/وجهات متعددة|جميع وجهات/i.test(d))return 'وجهات متعددة';return d.split('(')[0].trim();}
+    function selectedFacets(){return state.facets[state.activeTab] ||= Object.create(null);}
+    function getFacetDefs(tab,items) {
+      const sheet=TABS[tab]?.sheet, defs=[];
+      const add=(id,label,read)=>{if(items.some(x=>cleaned(read(x))))defs.push({id,label,read});};
+      if(tab==='pharmacies') {
+        add('area','المنطقة',i=>regionGroup(i.Area));
+        add('type','نوع الفرصة',i=>i.Offer_Type);
+      } else if(tab==='deals') {
+        add('category','نوع الجهاز / الاستخدام',i=>catGroup(tab,i));
+        add('store','اسم المتجر',i=>i.Store);
+      } else if(sheet==='Grocery_Deals'){
+        add('category','نوع المنتجات',i=>catGroup(tab,i));add('store','اسم السوبرماركت',i=>i.Store);
+      } else if(sheet==='Travel_Deals'){
+        add('destination','الوجهة',travelGroup);add('agency','شركة السفر / الطيران',i=>i.Agency);
+        add('duration','مدة الرحلة',i=>{let n=priceNum(i.Duration);return /اتجاه واحد/.test(i.Duration||'')?'اتجاه واحد':n===null?'حسب البرنامج':n<=5?'حتى 5 أيام':n<=8?'6–8 أيام':'أكثر من 8 أيام';});
+      } else if(sheet==='Jordan_Hotels'){
+        add('region','المنطقة',i=>i.Region);
+        add('board','نظام الإقامة',i=>/نصف إقامة|HB/i.test(i.Board_Basis||'')?'فطور أو نصف إقامة':/فطور|BB/i.test(i.Board_Basis||'')?'فطور':'حسب اختيار الغرفة');
+      } else if(sheet==='Restaurants_Deals'||sheet==='Fitness_Spa_Deals'){
+        add('category','نوع العرض',i=>catGroup(tab,i));add('area','المنطقة',i=>regionGroup(i.Area));add('venue','اسم المكان',i=>i.Venue_Name);
+      } else if(tab==='speakers'){
+        add('category','المجال',i=>catGroup(tab,i));add('location','الموقع',i=>/عمان|عمّان/i.test(i.Location||'')?'عمّان':/العقبة/.test(i.Location||'')?'العقبة':i.Location);add('organizer','الجهة المنظمة',i=>i.Organizer);
+      } else {
+        add('category','التصنيف',i=>simpleField(i,'Category','Type','Offer_Type'));
+        add('area','المنطقة / الموقع',i=>simpleField(i,'Area','Region','Location','Destination','City'));
+        add('store','المتجر / الجهة',i=>simpleField(i,'Store','Agency','Organizer','Venue_Name','Brand','Seller'));
+      }
+      return defs;
+    }
+    function createSelect(parent,id,label,options,values,allLabel='الكل'){
+      const wrap=document.createElement('div');wrap.className='facet-control';
+      const l=document.createElement('label');l.htmlFor='facet-'+id;l.textContent=label;
+      const sel=document.createElement('select');sel.id='facet-'+id;
+      const add=(value,text)=>{const o=document.createElement('option');o.value=value;o.textContent=text;sel.append(o);};
+      add('',allLabel);
+      options.forEach(([v,t])=>add(v,t));
+      if(values[id] && !options.some(([v])=>v===values[id]))delete values[id];
+      sel.value=values[id]||'';
+      sel.addEventListener('change',()=>{values[id]=sel.value;renderCurrentTab(false);});
+      wrap.append(l,sel);parent.append(wrap);
+    }
+    function renderFacets(){
+      const root=document.getElementById('facetControls'),tab=state.activeTab,items=state.data[tab]||[], vals=selectedFacets();
+      root.replaceChildren();
+      const defs=getFacetDefs(tab,items);
+      defs.forEach(({id,label,read})=>{
+        const counts=new Map();
+        items.forEach(i=>{let v=cleaned(read(i));if(v)counts.set(v,(counts.get(v)||0)+1);});
+        const opts=[...counts.entries()].sort((a,b)=>a[0].localeCompare(b[0],'ar')).map(([v,n])=>[v,`${v} (${n})`]);
+        createSelect(root,id,label,opts,vals);
+      });
+      const priced=items.filter(i=>itemPrice(i)!==null);
+      if(priced.length){
+        const prices=priced.map(itemPrice).sort((a,b)=>a-b);
+        const bounds=[...new Set([prices[0],...Array.from({length:Math.max(0,Math.ceil(prices.length/4)-1)},(_,j)=>prices[Math.min((j+1)*4,prices.length-1)]),prices[prices.length-1]])].sort((a,b)=>a-b);
+        if(bounds.length>1 && prices.length>=4){
+          const opts=[];
+          for(let j=0;j<bounds.length-1;j++){const lo=bounds[j],hi=bounds[j+1],last=j===bounds.length-2;const count=prices.filter(p=>p>=lo && (last?p<=hi:p<hi)).length;if(count)opts.push([`${lo}|${hi}|${last?1:0}`,`${lo.toLocaleString('en-US')} – ${last?'':'أقل من '}${hi.toLocaleString('en-US')} د.أ (${count})`]);}
+          createSelect(root,'band','فئات السعر حسب العروض',opts,vals,'جميع الأسعار');
+        }else delete vals.band;
+        const w=document.createElement('div');w.className='facet-control price-group';
+        const l=document.createElement('div');l.className='facet-label';l.textContent='السعر المعلن (د.أ)';
+        const box=document.createElement('div');box.className='facet-price';
+        for(const [id,label] of [['min','أقل سعر'],['max','أعلى سعر']]){
+          const el=document.createElement('input');el.type='number';el.min='0';el.step='any';el.placeholder=label;el.setAttribute('aria-label',label);el.id='facet-'+id;el.value=vals[id]||'';
+          el.addEventListener('input',()=>{vals[id]=el.value;renderCurrentTab(false);});box.append(el);
         }
+        const hint=document.createElement('div');hint.className='facet-hint';hint.textContent='يعتمد على السعر المعلن؛ العروض ذات السعر غير المحدد لا تدخل في نطاق السعر.';
+        w.append(l,box,hint);root.append(w);
+        createSelect(root,'sort','ترتيب السعر',[['asc','الأقل سعراً أولاً'],['desc','الأعلى سعراً أولاً']],vals,'الأحدث أولاً');
+      }else {['band','min','max','sort'].forEach(k=>delete vals[k]);}
+      if(items.some(i=>discountNum(i)!==null)){
+        const known=items.map(discountNum).filter(n=>n!==null);
+        const discounts=[0,10,20,30,40,50,60,70].map(n=>[String(n),`${n}% فأكثر (${known.filter(x=>x+1e-7>=n).length})`]).filter(([,label])=>!label.endsWith('(0)'));
+        createSelect(root,'discount','نسبة الخصم',discounts,vals,'كل الخصومات');
+      }else delete vals.discount;
+      if(!root.children.length){const p=document.createElement('p');p.className='facet-hint';p.textContent='تظهر الفلاتر تلقائياً عند توفر بيانات مناسبة في هذا القسم.';root.append(p);}
+    }
+    function getFilteredItems() {
+      const tab=state.activeTab, items=state.data[tab]||[], v=selectedFacets(), defs=getFacetDefs(tab,items);
+      const list=items.map((item,origIdx)=>({item,origIdx})).filter(({item})=>{
+        if(state.filter==='new'&&getStatusKind(item)!=='new')return false;
+        if(state.filter==='active'&&getStatusKind(item)!=='active')return false;
+        if(state.filter==='fav'&&!state.favorites[getItemKey(tab,item)])return false;
+        if(defs.some(({id,read})=>v[id]&&cleaned(read(item))!==v[id]))return false;
+        const p=itemPrice(item);
+        if(v.band){const [lo,hi,last]=v.band.split('|').map(Number);if(p===null||p<lo||(last?p>hi:p>=hi))return false;}
+        if(v.min!==undefined&&v.min!==''&&(p===null||p<Number(v.min)))return false;
+        if(v.max!==undefined&&v.max!==''&&(p===null||p>Number(v.max)))return false;
+        if(v.discount!==undefined&&v.discount!==''){const d=discountNum(item);if(d===null||d+1e-7<Number(v.discount))return false;}
         return true;
       });
+      if(v.sort)list.sort((a,b)=>{const x=itemPrice(a.item),y=itemPrice(b.item);if(x===null)return y===null?0:1;if(y===null)return -1;return v.sort==='asc'?x-y:y-x;});
+      return list;
     }
+    document.getElementById('resetFacets').addEventListener('click',()=>{state.facets[state.activeTab]=Object.create(null);state.filter='all';updateActiveStyles();renderCurrentTab();});
 
-    function renderCurrentTab() {
+    function renderCurrentTab(rebuildFacets=true) {
       const tab = state.activeTab;
+      if(rebuildFacets)renderFacets();
       const list = getFilteredItems();
+      document.getElementById('resultCount').textContent='عرض ' + list.length + ' من ' + (state.data[tab]||[]).length + ' نتيجة';
       const container = document.getElementById('cardsContainer');
       const empty = document.getElementById('emptyState');
       const monitorEl = document.getElementById('monitorSummary');
@@ -820,10 +986,10 @@
           emptyTitle.textContent = state.syncByTab[tab] === 'error' ? 'تعذّر جلب بيانات هذا القسم حالياً' : 'لا توجد فرص مسجلة بعد في هذا القسم';
           emptyDesc.textContent = state.syncByTab[tab] === 'error'
             ? 'سنحاول الاتصال بالجدول تلقائياً مرة أخرى. يمكنك أيضاً الضغط على تحديث.'
-            : 'ستظهر أي فرصة جديدة مضافة إلى هذا القسم في Google Sheets هنا تلقائياً.';
+            : 'ستظهر الفرص الجديدة تلقائياً هنا عند توفرها.';
         } else {
           emptyTitle.textContent = 'لا توجد نتائج مطابقة للفلتر';
-          emptyDesc.textContent = 'جرّب مسح البحث أو اختيار «الكل» لعرض جميع الفرص النشطة.';
+          emptyDesc.textContent = 'جرّب مسح الفلاتر أو اختيار «الكل» لعرض جميع الفرص النشطة.';
         }
       } else {
         empty.classList.add('hidden');
@@ -887,7 +1053,7 @@
           <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl">
             <span class="text-xl font-extrabold text-brand-700">${escapeHTML(item.Price_After_JOD || '')} د.أ</span>
             ${item.Price_Before_JOD ? `<span class="text-sm text-slate-400 line-through">${escapeHTML(item.Price_Before_JOD)} د.أ</span>` : ''}
-            ${item.Discount_Pct ? `<span class="mr-auto px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white">خصم ${escapeHTML(item.Discount_Pct)}</span>` : ''}
+            ${discountNum(item)!==null ? `<span class="mr-auto px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white">خصم ${Math.round(discountNum(item)*10)/10}%</span>` : ''}
           </div>
           ${item.Notes ? `<p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-2xl">${escapeHTML(item.Notes)}</p>` : ''}
         `;
