@@ -191,9 +191,10 @@
     @media(max-width:420px){.ad-image{aspect-ratio:1.7/1;}.ad-image-large{aspect-ratio:auto;height:clamp(180px,42vh,360px);}}
     .ad-image[hidden]{display:none;}
   
-    /* Compact layout */
+    /* Unified compact layout */
     .preview-subtitle{font-size:11px;color:var(--gold-light);font-weight:700;}
     .section-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 10px;}
+    .tab-btn .tab-label{font-size:13px;font-weight:800;}
     .section-intro h2{font-size:23px;font-weight:800;line-height:1.45;margin:0;}
     .section-intro p{font-size:12px;color:var(--muted);margin:1px 0 0;}
     .layout-picker{display:inline-flex;align-items:center;gap:3px;padding:3px;background:var(--deep);border:1px solid var(--line);border-radius:9px;}
@@ -210,8 +211,8 @@
     #cardsContainer article.compact-card:not(.list-card) .compact-top .compact-fav{width:24px;height:24px;background:var(--deep);}
     #cardsContainer article.compact-card:not(.list-card):not(:has(.ad-image)) .compact-top{position:static;}
     #cardsContainer article.compact-card:not(.list-card) h3{-webkit-line-clamp:2;font-size:15px;}
-    #cardsContainer article.compact-card:not(.list-card) .compact-hint{-webkit-line-clamp:1;font-size:11px;min-height:1.4em;line-height:1.4;}
-    #cardsContainer article.compact-card:not(.list-card) .compact-meta{-webkit-line-clamp:1;}
+    #cardsContainer article.compact-card:not(.list-card) .compact-hint{-webkit-line-clamp:2;font-size:12px;line-height:1.5;}
+    #cardsContainer article.compact-card:not(.list-card) .compact-meta{-webkit-line-clamp:2;}
     #cardsContainer article.compact-card:not(.list-card) .compact-actions{padding-top:7px;margin-top:auto;}
     #cardsContainer article.compact-card:not(.list-card) .compact-price strong{font-size:18px;}
     #cardsContainer article.list-card{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;border-radius:12px!important;padding:10px!important;min-height:92px;}
@@ -361,9 +362,9 @@
   <script>
     const SHEET_ID = '1-4yRF5gmr3YgQRX01ZGWqPuHnHFn0ELVI0cQc51SaaY';
     const BASE_TABS = {
-      pharmacies: { sheet: 'Listings', label: 'صيدليات للبيع', icon:'cross' },
-      speakers:   { sheet: 'Speaker_Calls', label: 'الفعاليات المهنية', icon:'mic' },
-      deals:      { sheet: 'Electronics_Deals', label: 'الأجهزة والإلكترونيات', icon:'tag' }
+      pharmacies: { sheet: 'Listings', label: 'عقارات عمّان', icon:'cross' },
+      speakers:   { sheet: 'Speaker_Calls', label: 'فعاليات مهنية', icon:'mic' },
+      deals:      { sheet: 'Electronics_Deals', label: 'إلكترونيات', icon:'tag' }
     };
 
     let TABS = {speakers:BASE_TABS.speakers,deals:BASE_TABS.deals,pharmacies:BASE_TABS.pharmacies};
@@ -436,7 +437,7 @@
 
     const state = {
       activeTab: 'speakers',
-      layoutPrefs: loadJSON('radar_layout_preferences_v1',{}),
+      layoutPreference: loadJSON('radar_layout_global_v1','cards'),
       filter: 'all',
       facets: Object.create(null),
       data: {
@@ -598,16 +599,23 @@
       return parseCSV(text, requiredHeaders);
     }
 
+    const SECTION_LABELS = Object.freeze({
+      listings:'عقارات عمّان', speaker_calls:'فعاليات مهنية',
+      electronics_deals:'إلكترونيات', travel_deals:'سفر',
+      grocery_deals:'السوبرماركت', jordan_hotels:'فنادق',
+      restaurants_deals:'مطاعم', fitness_spa_deals:'ترفيه (أندية وسبا)',
+      amman_celebrations:'حفلات عمّان'
+    });
     function deriveTabs(rows) {
       const newTabs = {};
       const used = new Set(Object.values(BASE_TABS).map(t=>t.sheet.toLowerCase()));
       for (const row of rows) {
         const sheet = String(row.Sheet_Name || '').trim();
-        const label = String(row.Label || '').trim();
+        const label = String(SECTION_LABELS[sheet.toLowerCase()] || row.Label || '').trim();
         if (!sheet || !label || sheet.toLowerCase()===CONFIG_SHEET.toLowerCase() || !/^(true|yes|1|نعم|enabled)$/i.test(String(row.Enabled||'').trim())) continue;
         const icon = ICONS.has(row.Icon) ? row.Icon : 'folder';
         const builtin = Object.keys(BASE_TABS).find(k => BASE_TABS[k].sheet.toLowerCase()===sheet.toLowerCase());
-        if (builtin) { newTabs[builtin] = {...BASE_TABS[builtin], label:builtin==='speakers'&&/السبيكنج|فرص التحدث/.test(label)?'الفعاليات المهنية':label, icon}; continue; }
+        if (builtin) { newTabs[builtin] = {...BASE_TABS[builtin], label, icon}; continue; }
         if (used.has(sheet.toLowerCase())) continue;
         used.add(sheet.toLowerCase());
         const fields = {};
@@ -1376,15 +1384,15 @@
 
     function eventSection(tab){return tab==='speakers'||TABS[tab]?.sheet==='Amman_Celebrations';}
     function productSection(tab){return tab==='deals'||TABS[tab]?.sheet==='Grocery_Deals';}
-    function getLayout(tab){return state.layoutPrefs[tab] || (eventSection(tab)?'list':'cards');}
-    function setLayout(layout){if(!['cards','list'].includes(layout))return; state.layoutPrefs[state.activeTab]=layout;saveJSON('radar_layout_preferences_v1',state.layoutPrefs);renderCurrentTab(false);}
+    function getLayout(tab){return state.layoutPreference==='list'?'list':'cards';}
+    function setLayout(layout){if(!['cards','list'].includes(layout))return; state.layoutPreference=layout;saveJSON('radar_layout_global_v1',layout);renderCurrentTab(false);}
     function updateLayoutUI(tab){
       const layout=getLayout(tab);
       document.getElementById('activeSectionTitle').textContent=TABS[tab]?.label||'';
-      document.getElementById('sectionLayoutHint').textContent=eventSection(tab)?'أقرب المواعيد أولاً، مع تفاصيل مختصرة وواضحة':productSection(tab)?'قارن المنتجات والأسعار بسرعة':'استكشف الفرص واختر الإعلان للتفاصيل';
+      document.getElementById('sectionLayoutHint').textContent='استكشف الفرص واختر الإعلان للتفاصيل';
       document.getElementById('viewCards').setAttribute('aria-pressed',String(layout==='cards'));
       document.getElementById('viewList').setAttribute('aria-pressed',String(layout==='list'));
-      document.getElementById('cardsContainer').dataset.density=productSection(tab)?'dense':'standard';
+      document.getElementById('cardsContainer').dataset.density='standard';
     }
     function eventDateKey(i){return String(i.Event_Date||'').match(/\d{4}-\d{2}-\d{2}/)?.[0]||'9999-12-31';}
     function dateTile(i){
