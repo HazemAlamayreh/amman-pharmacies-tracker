@@ -109,6 +109,24 @@
     @media(max-width:850px) {.radar-layout {grid-template-columns:minmax(0,1fr);gap:14px;} .radar-sidebar {position:static;max-height:none;padding:12px;} .facet-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;} .price-group{grid-column:1/-1;} }
     @media(max-width:420px){.facet-controls{grid-template-columns:1fr;}.price-group{grid-column:auto;} .radar-sidebar{padding:12px;} .tab-btn{font-size:11px!important;} }
 
+
+    .feed-group {margin:0 0 24px;}
+    .feed-group-heading {display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin:0 0 12px;color:var(--ink);}
+    .feed-group-heading .badge {font-size:11px;color:var(--gold-light);background:var(--deep);border:1px solid var(--line);padding:3px 8px;border-radius:20px;}
+    .feed-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+    #cardsContainer article.radar-card {position:relative;cursor:pointer;transition:border-color .2s,box-shadow .2s,opacity .2s;}
+    #cardsContainer article.is-unread {border:1px solid rgba(211,166,113,.82)!important;box-shadow:0 0 0 1px rgba(211,166,113,.12),0 0 13px rgba(211,166,113,.10)!important;animation:unreadGlow 6s ease-in-out infinite;}
+    @keyframes unreadGlow {0%,100% {box-shadow:0 0 0 1px rgba(211,166,113,.10),0 0 9px rgba(211,166,113,.07);} 50% {box-shadow:0 0 0 1px rgba(211,166,113,.20),0 0 16px rgba(211,166,113,.17);}}
+    #cardsContainer article.is-read {opacity:.66;border:1px solid var(--line)!important;box-shadow:none!important;animation:none;}
+    #cardsContainer article.is-read:hover,#cardsContainer article.is-read:focus-within{opacity:1;}
+    #cardsContainer article:focus-visible{outline:2px solid var(--gold);outline-offset:3px;}
+    .read-restore {align-self:flex-start;font-size:11px;font-weight:700;color:var(--muted);padding:5px 9px;border:1px solid var(--line);border-radius:7px;}
+    .read-restore:hover {color:var(--gold-light);background:var(--deep);}
+    .viewed-group {border-top:1px solid var(--line);padding-top:19px;}
+    .viewed-group .feed-group-heading {color:var(--muted);}
+    @media(max-width:700px){.feed-grid{grid-template-columns:1fr;}}
+    @media(prefers-reduced-motion:reduce){#cardsContainer article.is-unread{animation:none!important;}}
+
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -147,7 +165,7 @@
 
         <button type="button" data-tab="speakers" onclick="switchTab('speakers')"
           class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
-          <span class="truncate">فرص التحدث</span>
+          <span class="truncate">الفعاليات المهنية</span>
           <span id="count-speakers" class="tab-count text-[11px] px-1.5 py-0.5 rounded-full font-extrabold">0</span>
         </button>
 
@@ -174,10 +192,10 @@
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           <button type="button" data-filter="all" onclick="setFilter('all')"
             class="filter-pill px-3 py-1 rounded-full text-xs font-bold transition shrink-0">الكل</button>
-          <button type="button" data-filter="new" onclick="setFilter('new')"
-            class="filter-pill px-3 py-1 rounded-full text-xs font-bold transition shrink-0">إعلانات جديدة</button>
-          <button type="button" data-filter="active" onclick="setFilter('active')"
-            class="filter-pill px-3 py-1 rounded-full text-xs font-bold transition shrink-0">نشط</button>
+          <button type="button" data-filter="unread" onclick="setFilter('unread')"
+            class="filter-pill px-3 py-1 rounded-full text-xs font-bold transition shrink-0">غير مقروءة</button>
+          <button type="button" data-filter="read" onclick="setFilter('read')"
+            class="filter-pill px-3 py-1 rounded-full text-xs font-bold transition shrink-0">تمت المشاهدة</button>
           <button type="button" data-filter="fav" onclick="setFilter('fav')"
             class="filter-pill px-3 py-1 rounded-full text-xs font-bold transition shrink-0 inline-flex items-center gap-1">
             <i data-lucide="star" class="w-3 h-3"></i>
@@ -190,7 +208,7 @@
     </section>
 
     <!-- Cards Feed -->
-    <section id="cardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></section>
+    <section id="cardsContainer" aria-label="الإعلانات"></section>
 
     <!-- Empty State -->
     <section id="emptyState" class="hidden text-center py-14 px-6 bg-white rounded-3xl border border-slate-200/80 shadow-xs">
@@ -225,11 +243,11 @@
     const SHEET_ID = '1-4yRF5gmr3YgQRX01ZGWqPuHnHFn0ELVI0cQc51SaaY';
     const BASE_TABS = {
       pharmacies: { sheet: 'Listings', label: 'صيدليات للبيع', icon:'cross' },
-      speakers:   { sheet: 'Speaker_Calls', label: 'فرص التحدث', icon:'mic' },
+      speakers:   { sheet: 'Speaker_Calls', label: 'الفعاليات المهنية', icon:'mic' },
       deals:      { sheet: 'Electronics_Deals', label: 'الأجهزة والإلكترونيات', icon:'tag' }
     };
 
-    let TABS = {...BASE_TABS};
+    let TABS = {speakers:BASE_TABS.speakers,deals:BASE_TABS.deals,pharmacies:BASE_TABS.pharmacies};
     const CONFIG_SHEET = 'Dashboard_Config';
     const ICONS = new Set(['utensils','dumbbell','shopping-basket','hotel','coffee','cross','mic','tag','briefcase','calendar','book-open','graduation-cap','shopping-cart','map-pin','building-2','globe','star','bell','users','file-text','search','heart','circle-dollar-sign','gift','plane','house','car','laptop','lightbulb','chart-bar','folder']);
     const GENERIC_FIELDS = {Title_Column:'Title',Description_Column:'Description',URL_Column:'URL',Price_Column:'Price',Status_Column:'Status',ID_Column:'ID'};
@@ -298,7 +316,7 @@
     ];
 
     const state = {
-      activeTab: 'pharmacies',
+      activeTab: 'speakers',
       filter: 'all',
       facets: Object.create(null),
       data: {
@@ -311,6 +329,7 @@
         speakers: 0,
         deals: 0
       },
+      viewed: loadJSON('radar_viewed_v1', {}),
       favorites: loadJSON('radar_favorites_v2', {}),
       notes: loadJSON('radar_notes_v2', {}),
       stages: loadJSON('radar_stages_v3', {}),
@@ -407,6 +426,21 @@
       return `${tabKey}:${item.ID || item.Listing_URL || item.Apply_URL || item.Deal_URL || item.Event_Name || item.Product_Name || item.Area}`;
     }
 
+    function viewKey(tab,item){
+      const title=String(item.Title||item.Product_Name||item.Event_Name||item.Area||'').trim();
+      return JSON.stringify([getItemKey(tab,item),title,item.Listing_URL||item.Deal_URL||item.Apply_URL||'']);
+    }
+    function isViewed(tab,item){return Boolean(state.viewed[viewKey(tab,item)]);}
+    function setViewed(tab,item,viewed,refresh=true){
+      const key=viewKey(tab,item);
+      if(viewed===Boolean(state.viewed[key]))return;
+      if(viewed)state.viewed[key]=Date.now();else delete state.viewed[key];
+      saveJSON('radar_viewed_v1',state.viewed);
+      if(refresh){updateTabCounts();renderCurrentTab(false);}
+    }
+    window.addEventListener('storage',e=>{
+      if(e.key==='radar_viewed_v1'){state.viewed=loadJSON('radar_viewed_v1',{});updateTabCounts();renderCurrentTab(false);}
+    });
     async function fetchSheetTab(sheetName, requiredHeaders) {
       const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
       const res = await fetch(url, { cache: 'no-store', mode:'cors', signal:AbortSignal.timeout(20000) });
@@ -427,7 +461,7 @@
         if (!sheet || !label || sheet.toLowerCase()===CONFIG_SHEET.toLowerCase() || !/^(true|yes|1|نعم|enabled)$/i.test(String(row.Enabled||'').trim())) continue;
         const icon = ICONS.has(row.Icon) ? row.Icon : 'folder';
         const builtin = Object.keys(BASE_TABS).find(k => BASE_TABS[k].sheet.toLowerCase()===sheet.toLowerCase());
-        if (builtin) { newTabs[builtin] = {...BASE_TABS[builtin], label, icon}; continue; }
+        if (builtin) { newTabs[builtin] = {...BASE_TABS[builtin], label:builtin==='speakers'&&/السبيكنج|فرص التحدث/.test(label)?'الفعاليات المهنية':label, icon}; continue; }
         if (used.has(sheet.toLowerCase())) continue;
         used.add(sheet.toLowerCase());
         const fields = {};
@@ -435,12 +469,13 @@
         newTabs['sheet:'+sheet] = {sheet,label,icon,generic:true,...fields};
       }
       for (const [key,value] of Object.entries(BASE_TABS)) if (!newTabs[key]) newTabs[key]=value;
-      return newTabs;
+      const {speakers,pharmacies,...middle}=newTabs;
+      return {speakers,...middle,pharmacies};
     }
 
     function refreshNavigation() {
       const nav=document.getElementById('sectionNav');
-      if (!TABS[state.activeTab]) {state.activeTab='pharmacies';state.filter='all';}
+      if (!TABS[state.activeTab]) {state.activeTab=Object.keys(TABS)[0]||'speakers';state.filter='all';}
       for (const key of Object.keys(TABS)) {
         if (!Array.isArray(state.data[key])) state.data[key]=[];
         if (!state.syncByTab[key]) state.syncByTab[key]='waiting';
@@ -450,7 +485,8 @@
         const button=document.createElement('button');button.type='button';button.dataset.tab=key;button.className='tab-btn';
         const icon=document.createElement('i');icon.dataset.lucide=t.icon||'folder';icon.className='w-4 h-4 shrink-0';icon.setAttribute('aria-hidden','true');
         const label=document.createElement('span');label.textContent=t.label;label.className='tab-label';
-        const count=document.createElement('span');count.className='tab-count';count.id='count-'+key;count.textContent=String(state.data[key].length);
+        const count=document.createElement('span');count.className='tab-count';count.id='count-'+key;count.textContent=String(state.data[key].filter(i=>!isViewed(key,i)).length);
+        button.title="عدد الإعلانات غير المقروءة";
         button.append(icon,label,count);button.addEventListener('click',()=>switchTab(key));nav.appendChild(button);
       }
       updateActiveStyles();
@@ -537,7 +573,7 @@
     function updateTabCounts() {
       Object.keys(TABS).forEach(k => {
         const el = document.getElementById(`count-${k}`);
-        if (el) el.textContent = state.data[k].length;
+        if (el) el.textContent = state.data[k].filter(i=>!isViewed(k,i)).length;
       });
     }
 
@@ -580,10 +616,13 @@
 
     function renderStatusBadges(item) {
       const kind = getStatusKind(item);
+      const viewed = isViewed(state.activeTab,item);
       const scannedDate = item.First_Seen_Date || item.Last_Checked_Date || '';
       const checkedDate = item.Last_Checked_Date || '';
 
-      const primaryBadge = kind === 'new'
+      const primaryBadge = viewed
+        ? '<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-500"><i data-lucide="check" class="w-3 h-3"></i> تمت المشاهدة</span>'
+        : kind === 'new' 
         ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200/70">
              <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
              إعلان جديد
@@ -944,8 +983,8 @@
     function getFilteredItems() {
       const tab=state.activeTab, items=state.data[tab]||[], v=selectedFacets(), defs=getFacetDefs(tab,items);
       const list=items.map((item,origIdx)=>({item,origIdx})).filter(({item})=>{
-        if(state.filter==='new'&&getStatusKind(item)!=='new')return false;
-        if(state.filter==='active'&&getStatusKind(item)!=='active')return false;
+        if(state.filter==='unread'&&isViewed(tab,item))return false;
+        if(state.filter==='read'&&!isViewed(tab,item))return false;
         if(state.filter==='fav'&&!state.favorites[getItemKey(tab,item)])return false;
         if(defs.some(({id,read})=>v[id]&&cleaned(read(item))!==v[id]))return false;
         const p=itemPrice(item);
@@ -970,10 +1009,12 @@
       const monitorEl = document.getElementById('monitorSummary');
 
       const hiddenExpired = state.expiredHiddenCount[tab] || 0;
-      const newCount = state.data[tab].filter(i => getStatusKind(i) === 'new').length;
+      const newCount = state.data[tab].filter(i => !isViewed(tab,i)).length;
+      const readCount = state.data[tab].length-newCount;
       const parts = [];
       if (state.syncByTab[tab] === 'error') parts.push('<span class="text-amber-700">تعذّر تحديث هذا القسم</span>');
-      if (newCount > 0) parts.push(`<span class="text-amber-700">${newCount} جديد</span>`);
+      if (newCount > 0) parts.push(`<span class="text-amber-700">${newCount} غير مقروء</span>`);
+      if(readCount>0)parts.push(`<span class="text-slate-400">${readCount} تمت مشاهدته</span>`);
       if (hiddenExpired > 0) parts.push(`<span class="text-slate-400">أُخفي ${hiddenExpired} منتهي تلقائياً</span>`);
       monitorEl.innerHTML = parts.join(' • ');
 
@@ -993,12 +1034,16 @@
         }
       } else {
         empty.classList.add('hidden');
-        container.innerHTML = list.map(({ item, origIdx }) => {
-          if (tab === 'pharmacies') return renderPharmacyCard(item, origIdx);
-          if (tab === 'speakers') return renderSpeakerCard(item, origIdx);
-          if (tab==='deals') return renderDealCard(item,origIdx);
-          return renderGenericCard(item,origIdx,tab);
-        }).join('');
+        function cardHTML({item,origIdx}){
+          const viewed=isViewed(tab,item);
+          let html=tab==='pharmacies'?renderPharmacyCard(item,origIdx):tab==='speakers'?renderSpeakerCard(item,origIdx):tab==='deals'?renderDealCard(item,origIdx):renderGenericCard(item,origIdx,tab);
+          html=html.replace(/<article class="/,`<article tabindex="0" data-view-tab="${escapeHTML(tab)}" data-view-index="${origIdx}" aria-label="${viewed?'إعلان تمت مشاهدته':'إعلان غير مقروء'}" class="radar-card ${viewed?'is-read':'is-unread'} `);
+          if(viewed)html=html.replace('</article>','<button type="button" class="read-restore" data-action="mark-unread">إعادة إلى غير المقروء</button></article>');
+          return html;
+        }
+        const group=(groupItems,viewed)=>groupItems.length?`<div class="feed-group ${viewed?'viewed-group':''}"><h2 class="feed-group-heading">${viewed?'تمت المشاهدة':'غير مقروءة'} <span class="badge">${groupItems.length}</span></h2><div class="feed-grid">${groupItems.map(cardHTML).join('')}</div></div>`:'';
+        const unread=list.filter(({item})=>!isViewed(tab,item)), read=list.filter(({item})=>isViewed(tab,item));
+        container.innerHTML=group(unread,false)+group(read,true);
       }
 
       if (window.lucide) lucide.createIcons();
@@ -1014,6 +1059,7 @@
     function openModal(tabKey, origIdx) {
       const item = state.data[tabKey][origIdx];
       if (!item) return;
+      setViewed(tabKey,item,true);
       const key = getItemKey(tabKey, item);
       const { primaryBadge, datePill } = renderStatusBadges(item);
       const savedNote = state.notes[key] || '';
@@ -1128,12 +1174,33 @@
     }
 
     document.addEventListener('click', function(e) {
-      const button = e.target.closest('button[data-action]');
-      if (!button) return;
-      if (button.dataset.action === 'favorite') toggleFav(button.dataset.key);
-      if (button.dataset.action === 'copy') copyText(button.dataset.value);
-      if (button.dataset.action === 'save-note') saveNote(button.dataset.key);
-      if (button.dataset.action === 'detail') openModal(button.dataset.tabKey,Number(button.dataset.index));
+      const card=e.target.closest('article[data-view-tab]');
+      const tab=card?.dataset.viewTab, idx=Number(card?.dataset.viewIndex);
+      const item=tab&&state.data[tab]?.[idx];
+      const button=e.target.closest('button[data-action]');
+      if(button){
+        if(button.dataset.action==='favorite')toggleFav(button.dataset.key);
+        if(button.dataset.action==='copy')copyText(button.dataset.value);
+        if(button.dataset.action==='save-note')saveNote(button.dataset.key);
+        if(button.dataset.action==='detail')openModal(button.dataset.tabKey,Number(button.dataset.index));
+        if(button.dataset.action==='mark-unread'&&item){setViewed(tab,item,false);showToast('عاد الإعلان إلى غير المقروء');}
+        return;
+      }
+      if(!item)return;
+      if(e.target.closest('a[href]')){
+        setViewed(tab,item,true,false);
+        setTimeout(()=>{updateTabCounts();renderCurrentTab(false);},0);
+      }else if(!e.target.closest('button,input,select,textarea')&&!window.getSelection()?.toString())openModal(tab,idx);
+    });
+    document.addEventListener('keydown',e=>{
+      if(!['Enter',' '].includes(e.key)||!e.target.matches('article[data-view-tab]'))return;
+      e.preventDefault();openModal(e.target.dataset.viewTab,Number(e.target.dataset.viewIndex));
+    });
+    document.addEventListener('auxclick',e=>{
+      const card=e.target.closest('article[data-view-tab]');
+      if(e.button!==1||!card||!e.target.closest('a[href]'))return;
+      const tab=card.dataset.viewTab,item=state.data[tab]?.[Number(card.dataset.viewIndex)];
+      if(item){setViewed(tab,item,true,false);setTimeout(()=>{updateTabCounts();renderCurrentTab(false);},0);}
     });
     // Init
     migrateLegacy();
