@@ -32,6 +32,51 @@
       from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    /* iDevelopMENA-inspired navy and warm gold */
+    :root { --navy:#081b2d; --surface:#102b40; --surface-dark:#0c2335; --gold:#d3a671; --gold-light:#dfbd87; --ink:#f4f7fb; --muted:#a7bacb; --line:#294458; color-scheme:dark; }
+    body { background:var(--navy); color:var(--ink); font-family:Cairo, Poppins, Tahoma, Arial, sans-serif; }
+    header { background:rgba(8,27,45,.97)!important; border-color:var(--line)!important; }
+    .brand-hero { position:relative; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:linear-gradient(120deg,#123852 0%,#102b40 52%,#0b2236 100%); padding:clamp(20px,3.4vw,38px); box-shadow:0 12px 35px rgba(0,0,0,.14); }
+    .brand-hero:after { content:""; position:absolute; inset-inline-end:-75px; top:-155px; width:370px; height:370px; border:1px solid rgba(211,166,113,.23); border-radius:50%; box-shadow:0 0 0 33px rgba(211,166,113,.045),0 0 0 66px rgba(211,166,113,.025); pointer-events:none; }
+    .hero-kicker { color:var(--gold-light); font-weight:800; font-size:12px; letter-spacing:.06em; position:relative; z-index:1; }
+    .brand-hero h2 { font-size:clamp(24px,3vw,39px); font-weight:800; color:var(--ink); line-height:1.4; margin:5px 0 8px; position:relative; z-index:1; }
+    .brand-hero p { color:var(--muted); font-size:14px; line-height:1.9; position:relative; z-index:1; max-width:70ch; }
+    .hero-badge { display:inline-flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:14px; padding:7px 12px; border-radius:6px; border:1px solid rgba(211,166,113,.35); color:var(--gold-light); font-size:12px; font-weight:700; position:relative; z-index:1; }
+    .hero-badge svg { width:15px; height:15px; }
+    .bg-white { background:var(--surface)!important; }
+    .bg-slate-50,.bg-slate-100,.bg-slate-200,[class~="bg-slate-50/80"] { background:var(--surface-dark)!important; }
+    .text-slate-900,.text-slate-800,.text-slate-700 { color:var(--ink)!important; }
+    .text-slate-600,.text-slate-500,.text-slate-400 { color:var(--muted)!important; }
+    .border-slate-100,.border-slate-200,[class~="border-slate-200/70"],.divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color:var(--line)!important; }
+    .text-teal-800,.text-teal-700,.text-teal-600,.text-sky-600 { color:var(--gold-light)!important; }
+    .bg-teal-700,.bg-teal-800 { background:var(--gold)!important;color:var(--navy)!important; }
+    [class~="hover:bg-teal-800"]:hover { background:#e4bd88!important; }
+    .bg-teal-50,[class~="bg-teal-50/50"],[class~="bg-teal-50/70"] { background:rgba(211,166,113,.12)!important; color:var(--gold-light)!important; }
+    .border-teal-100 { border-color:rgba(211,166,113,.35)!important; }
+    .bg-emerald-50,.bg-emerald-100 { background:#143b39!important; } .text-emerald-600,.text-emerald-700,.text-emerald-800 { color:#9ce6bb!important; }
+    .bg-amber-50 { background:#3b3024!important; } .text-amber-500,.text-amber-600,.text-amber-700,.text-amber-800,.text-amber-900 { color:#f0c784!important; }
+    .border-amber-200,.border-amber-300,[class~="border-amber-200/70"] { border-color:#725038!important; }
+    .bg-blue-50,.bg-sky-100 { background:#183b57!important; } .text-blue-700,.text-sky-800 { color:#a9d9ff!important; }
+    .bg-rose-50,.bg-rose-100 { background:#4b2936!important; } .text-rose-700,.text-rose-800 { color:#ffc0cb!important; }
+    .border-blue-200,.border-emerald-200,.border-rose-200 { border-color:var(--line)!important; }
+    [class~="hover:bg-slate-100"]:hover,[class~="hover:bg-slate-200"]:hover,[class~="hover:bg-slate-50/80"]:hover { background:#24465b!important; }
+    [class~="hover:text-slate-900"]:hover,[class~="hover:text-slate-800"]:hover,[class~="hover:text-slate-700"]:hover,[class~="hover:text-teal-700"]:hover { color:var(--gold-light)!important; }
+    [class~="hover:bg-amber-50"]:hover { background:#3b3024!important; }
+    main section > .rounded-2xl, main section.rounded-2xl, #cardsGrid article, #tableWrapper { border-radius:9px!important; }
+    #cardsGrid article { padding:22px!important; border-top:2px solid rgba(211,166,113,.4)!important; }
+    #cardsGrid article:hover { border-color:rgba(211,166,113,.65)!important; }
+    #cardsGrid article h3 { font-size:17px; }
+    input, select, textarea { background:var(--surface-dark)!important; color:var(--ink)!important; border-color:var(--line)!important; }
+    input::placeholder,textarea::placeholder { color:var(--muted); opacity:1; }
+    input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible { outline:2px solid var(--gold)!important; outline-offset:2px; }
+    #viewCardsBtn.bg-white,#viewTableBtn.bg-white { background:var(--gold)!important; color:var(--navy)!important; }
+    #syncBtn:disabled { opacity:.6; cursor:wait; }
+    .sync-caption { color:var(--muted); font-size:10px; }
+    #syncStatusText { white-space:normal; }
+    .modal-backdrop { background:rgba(1,11,21,.76); }
+    #detailModal .sticky { z-index:2; }
+    @media(max-width:640px) { header .max-w-7xl { gap:10px; } #cardsGrid article { padding:16px!important; } .hero-kicker { font-size:11px; } .brand-hero p { font-size:13px; } }
+
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -46,7 +91,7 @@
           <h1 class="text-base sm:text-lg font-extrabold text-slate-900 truncate">لوحة متابعة صيدليات عمّان</h1>
           <div class="flex items-center gap-2 text-xs text-slate-500">
             <span id="syncStatusDot" class="inline-block w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="syncStatusText" class="truncate">بيانات اليوم موثّقة (2026-12-28)</span>
+            <span id="syncStatusText" role="status" aria-live="polite">بانتظار المزامنة مع Google Sheet</span>
           </div>
         </div>
       </div>
@@ -83,13 +128,20 @@
         <i data-lucide="info" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
         <div>
           <p class="font-bold">تعذّر الجلب المباشر من Google Sheet (الجدول خاص حالياً)</p>
-          <p class="text-xs sm:text-sm text-amber-800 mt-0.5">لتفعيل التحديث التلقائي بضغطة زر: افتح الجدول &larr; اضغط <strong>Share</strong> &larr; اختر <strong>Anyone with the link (Viewer)</strong>، ثم اضغط «تحديث من Google Sheet». أو استخدم زر <strong>استيراد CSV</strong> مباشرة.</p>
+          <p class="text-xs sm:text-sm text-amber-800 mt-0.5">إذا أردت إتاحة الجدول للعرض المباشر: افتح الجدول &larr; اضغط <strong>Share</strong> &larr; اختر <strong>Anyone with the link (Viewer)</strong>، ثم اضغط «تحديث من Google Sheet». أو استخدم زر <strong>استيراد CSV</strong> مباشرة.</p>
         </div>
       </div>
       <button id="closeAlertBtn" type="button" class="text-amber-700 hover:text-amber-900 p-1">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
     </div>
+
+    <section class="brand-hero">
+      <div class="hero-kicker">AMMAN PHARMACIES TRACKER / رصد السوق</div>
+      <h2>فرص الصيدليات في عمّان</h2>
+      <p>تابع إعلانات البيع والخلو والمواقع المتاحة للصيدليات في لوحة واحدة، وقارن الخيارات واحفظ ملاحظاتك عند متابعة كل فرصة.</p>
+      <div class="hero-badge"><i data-lucide="refresh-cw"></i><span>تحديث تلقائي كل دقيقة أثناء فتح الصفحة</span></div>
+    </section>
 
     <!-- KPI Cards -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
@@ -345,7 +397,7 @@
           <p class="font-bold text-slate-800">كيف تفعّل المزامنة المباشرة؟</p>
           <p>1. افتح جدول <strong>Amman Pharmacies Tracker</strong> في Google Sheets.</p>
           <p>2. اضغط <strong>Share</strong> ثم غيّر الصلاحية إلى <strong>Anyone with the link &rarr; Viewer</strong>.</p>
-          <p>3. اضغط «حفظ ومزامنة الآن» لجلب آخر الإعلانات المضافة يومياً الساعة 10 مساءً.</p>
+          <p>3. اضغط «حفظ ومزامنة الآن». تتحدّث اللوحة عند الفتح وكل دقيقة أثناء بقائها ظاهرة.</p>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button id="cancelSettingsBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">إلغاء</button>
@@ -640,14 +692,16 @@
           offerTypes.map(function (t) {
             return '<option value="' + escapeHtml(t) + '">' + escapeHtml(t) + '</option>';
           }).join('');
-        els.offerTypeFilter.value = offerTypes.includes(currentOffer) ? currentOffer : 'all';
+        state.filters.offerType = offerTypes.includes(currentOffer) ? currentOffer : 'all';
+        els.offerTypeFilter.value = state.filters.offerType;
 
         const currentArea = state.filters.area;
         els.areaFilter.innerHTML = '<option value="all">كل مناطق عمّان</option>' +
           areas.map(function (a) {
             return '<option value="' + escapeHtml(a) + '">' + escapeHtml(a) + '</option>';
           }).join('');
-        els.areaFilter.value = areas.includes(currentArea) ? currentArea : 'all';
+        state.filters.area = areas.includes(currentArea) ? currentArea : 'all';
+        els.areaFilter.value = state.filters.area;
       }
 
       function getFilteredListings() {
@@ -936,7 +990,15 @@
         return result;
       }
 
+      const AUTO_SYNC_MS = 60000;
+      let syncBusy = false;
+      let lastSyncAttempt = 0;
       async function syncFromGoogleSheet(isAuto) {
+        if (syncBusy) return;
+        syncBusy = true;
+        lastSyncAttempt = Date.now();
+        const configAtStart = state.config;
+
         const sheetId = state.config.sheetId.trim();
         const tabName = state.config.tabName.trim() || 'Listings';
         const url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(tabName);
@@ -946,7 +1008,7 @@
         els.syncStatusText.textContent = 'جاري المزامنة مع Google Sheet...';
 
         try {
-          const res = await fetch(url, { mode: 'cors' });
+          const res = await fetch(url, { mode: 'cors', cache:'no-store', signal: AbortSignal.timeout(20000) });
           if (!res.ok) throw new Error('HTTP ' + res.status);
           const csvText = await res.text();
           if (csvText.trim().startsWith('<!DOCTYPE') || csvText.trim().startsWith('<html')) {
@@ -957,23 +1019,27 @@
           if (parsed.length === 0) {
             throw new Error('Empty sheet');
           }
+          if (state.config !== configAtStart) return;
           state.listings = parsed;
           populateDynamicFilters();
           renderAll();
           els.syncAlertBanner.classList.add('hidden');
           els.syncStatusDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
-          const nowStr = new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
+          const nowStr = new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           els.syncStatusText.textContent = 'متصل ومحدّث الآن (' + parsed.length + ' إعلان • ' + nowStr + ')';
           if (!isAuto) showToast('تمت المزامنة بنجاح (' + parsed.length + ' إعلان)', 'success');
         } catch (err) {
+          if (state.config !== configAtStart) return;
           els.syncStatusDot.className = 'inline-block w-2 h-2 rounded-full bg-amber-500';
-          els.syncStatusText.textContent = 'عرض البيانات الموثّقة المحفوظة (' + state.listings.length + ' إعلان)';
+          els.syncStatusText.textContent = 'تعذّر التحديث • عرض آخر بيانات متاحة (' + state.listings.length + ' إعلان)؛ سنعيد المحاولة تلقائياً';
           if (!isAuto) {
             els.syncAlertBanner.classList.remove('hidden');
             showToast('الجدول خاص حالياً — تم الإبقاء على البيانات المحفوظة', 'warning');
           }
         } finally {
+          syncBusy = false;
           els.syncBtn.disabled = false;
+          if (state.config !== configAtStart) syncFromGoogleSheet(true);
         }
       }
 
@@ -1170,6 +1236,12 @@
       populateDynamicFilters();
       renderAll();
       syncFromGoogleSheet(true);
+      window.setInterval(function () {
+        if (!document.hidden) syncFromGoogleSheet(true);
+      }, AUTO_SYNC_MS);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && Date.now() - lastSyncAttempt >= AUTO_SYNC_MS) syncFromGoogleSheet(true);
+      });
     })();
   </script>
 </body>
