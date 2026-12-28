@@ -127,13 +127,67 @@
     @media(max-width:700px){.feed-grid{grid-template-columns:1fr;}}
     @media(prefers-reduced-motion:reduce){#cardsContainer article.is-unread{animation:none!important;}}
 
+
+    .radar-wide{max-width:1800px;width:100%;}
+    .radar-layout{grid-template-columns:220px minmax(0,1fr);gap:15px;}
+    .radar-sidebar{top:var(--header-height,196px);max-height:calc(100vh - var(--header-height,196px) - 12px);padding:13px;}
+    .feed-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+    #cardsContainer article.compact-card,#favoriteGrid article.compact-card{display:flex;flex-direction:column;justify-content:space-between;min-width:0;position:relative;padding:12px!important;gap:9px;border-radius:10px!important;background:var(--panel);cursor:pointer;overflow-wrap:anywhere;}
+    .compact-top{display:flex;align-items:center;justify-content:space-between;gap:5px;}
+    .compact-state{font-size:10px;font-weight:800;display:inline-flex;gap:4px;align-items:center;color:var(--gold-light);}
+    .compact-state:before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 5px rgba(211,166,113,.55);}
+    .is-read .compact-state{color:var(--muted);}.is-read .compact-state:before{background:var(--muted);box-shadow:none;}
+    .compact-fav{border:1px solid var(--line);width:29px;height:29px;display:grid;place-items:center;border-radius:8px;color:var(--muted);flex-shrink:0;}
+    .compact-fav.active{color:var(--gold-light);background:rgba(211,166,113,.10);border-color:var(--gold);}
+    .compact-fav svg{width:15px;height:15px;}
+    .compact-card h3,#cardsContainer article.compact-card h3 {font-size:14px;font-weight:800;line-height:1.55;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+    .compact-meta{color:var(--muted);font-size:11px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+    .compact-hint{font-size:12px;color:var(--ink);line-height:1.65;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+    .compact-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;margin:2px 0;}
+    .compact-price strong{font-size:16px;font-weight:800;color:var(--gold-light);}
+    .compact-price del{font-size:10px;color:var(--muted);}
+    .compact-discount{font-size:10px;background:#81374e;color:#ffe1e7;padding:2px 6px;border-radius:8px;font-weight:800;}
+    .compact-actions{display:flex;gap:5px;justify-content:space-between;align-items:stretch;border-top:1px solid var(--line);padding-top:9px;margin-top:auto;}
+    .compact-actions a,.compact-actions button{display:flex;justify-content:center;align-items:center;gap:4px;text-align:center;border-radius:7px;padding:7px 6px;font-size:11px;font-weight:800;line-height:1.35;min-width:0;}
+    .compact-actions a{background:var(--gold);color:var(--navy);flex:1;}.compact-actions a.search-link{background:var(--deep);color:var(--gold-light);border:1px solid var(--line);}
+    .compact-actions button{background:var(--deep);color:var(--ink);border:1px solid var(--line);flex:1;}
+    .compact-actions svg{width:12px;height:12px;flex-shrink:0;}
+    .compact-date{font-size:10px;color:var(--muted);margin-top:2px;}
+    .favorites-strip{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-width:0;}
+    #globalFavoritesButton{display:flex;align-items:center;gap:7px;background:var(--deep);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;color:var(--gold-light);flex-shrink:0;}
+    #globalFavoritesButton svg{width:15px;height:15px;}#globalFavoriteCount{font-size:11px;background:var(--panel);padding:1px 6px;border-radius:7px;}
+    #favoritePreview{display:flex;gap:6px;flex:1;overflow:auto;scrollbar-width:none;}
+    .favorite-chip{flex-shrink:0;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 8px;font-size:11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);}
+    .global-favorites{background:var(--deep);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px;}
+    .favorite-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+    .favorite-panel-head h2{font-weight:800;font-size:16px;}
+    .favorite-panel-head button{color:var(--gold-light);border:1px solid var(--line);padding:5px 10px;border-radius:8px;font-size:12px;}
+    .favorite-section-tag{font-size:10px;color:var(--gold-light);}
+    .muted-text{font-size:12px;color:var(--muted);}
+    .detail-heading h3{font-size:20px;font-weight:800;line-height:1.6;}
+    .detail-heading .compact-meta{font-size:13px;margin-top:5px;display:block;}
+    .detail-hero{padding:14px;background:var(--deep);border:1px solid var(--line);border-radius:11px;}
+    .detail-hero h4,.detail-note h4{font-size:12px;font-weight:800;color:var(--gold-light);margin-bottom:5px;}
+    .detail-hero p,.detail-note p{font-size:14px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere;}
+    .detail-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+    .detail-fact{padding:9px 11px;border-radius:9px;background:var(--deep);border:1px solid var(--line);min-width:0;}
+    .detail-fact span{display:block;color:var(--muted);font-size:11px;}
+    .detail-fact strong{font-size:13px;color:var(--ink);display:block;overflow-wrap:anywhere;}
+    .detail-note{padding:11px;border:1px solid var(--line);border-radius:10px;}
+    .detail-note p{font-size:13px;}
+    .detail-source{color:var(--gold-light);font-size:11px;text-decoration:underline;text-underline-offset:3px;}
+    @media(min-width:1650px){.feed-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+    @media(max-width:1180px){.feed-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+    @media(max-width:850px){.radar-layout{grid-template-columns:1fr;}.radar-sidebar{position:static;max-height:none;}.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media(max-width:420px){.feed-grid{grid-template-columns:1fr;}.detail-facts{grid-template-columns:1fr;}}
+
   </style>
 </head>
 <body class="min-h-screen pb-10">
 
   <!-- Slim Sticky Top Header & 3 Main Tabs -->
   <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 pt-3 pb-2.5">
+    <div class="radar-wide mx-auto px-4 pt-3 pb-2.5">
       <div class="flex items-center justify-between gap-3 mb-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shadow-brand-600/20 shrink-0">
@@ -155,7 +209,11 @@
         </button>
       </div>
 
-      <!-- 3 Clean Top Tabs -->
+      <div class="favorites-strip">
+        <button type="button" id="globalFavoritesButton" aria-expanded="false" aria-controls="globalFavoritesPanel"><i data-lucide="star"></i> مفضلاتي <span id="globalFavoriteCount">0</span></button>
+        <div id="favoritePreview" aria-label="آخر المفضلات"></div>
+      </div>
+      <!-- Main tabs -->
       <nav id="sectionNav" aria-label="الأقسام الرئيسية" class="grid gap-1.5 bg-slate-100 p-1 rounded-2xl" style="grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))">
         <button type="button" data-tab="pharmacies" onclick="switchTab('pharmacies')"
           class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition">
@@ -179,7 +237,12 @@
   </header>
 
   <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 pt-4">
+  <main class="radar-wide mx-auto px-4 pt-4">
+    <section id="globalFavoritesPanel" class="global-favorites hidden" aria-label="مفضلاتي">
+      <div class="favorite-panel-head"><h2>مفضلاتي من جميع الأقسام</h2><button type="button" id="closeFavorites">إغلاق</button></div>
+      <div id="favoriteGrid" class="feed-grid"></div>
+      <p id="favoriteEmpty" class="muted-text">احفظ أي إعلان بالنجمة لتجده هنا.</p>
+    </section>
     <div class="radar-layout">
       <aside class="radar-sidebar" aria-label="فلاتر القسم">
         <div class="sidebar-header"><div><div class="sidebar-eyebrow">تخصيص العرض</div><h2>الفلاتر</h2></div><button id="resetFacets" type="button" class="reset-filters">مسح الفلاتر</button></div>
@@ -224,7 +287,7 @@
 
   <!-- Lightweight Details Modal -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/50 backdrop-blur-xs p-0 sm:p-4" onclick="closeModalOnBackdrop(event)">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+    <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <div id="modalBadges" class="flex items-center gap-1.5 flex-wrap"></div>
         <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition">
@@ -249,7 +312,7 @@
 
     let TABS = {speakers:BASE_TABS.speakers,deals:BASE_TABS.deals,pharmacies:BASE_TABS.pharmacies};
     const CONFIG_SHEET = 'Dashboard_Config';
-    const ICONS = new Set(['utensils','dumbbell','shopping-basket','hotel','coffee','cross','mic','tag','briefcase','calendar','book-open','graduation-cap','shopping-cart','map-pin','building-2','globe','star','bell','users','file-text','search','heart','circle-dollar-sign','gift','plane','house','car','laptop','lightbulb','chart-bar','folder']);
+    const ICONS = new Set(['music','party-popper','utensils','dumbbell','shopping-basket','hotel','coffee','cross','mic','tag','briefcase','calendar','book-open','graduation-cap','shopping-cart','map-pin','building-2','globe','star','bell','users','file-text','search','heart','circle-dollar-sign','gift','plane','house','car','laptop','lightbulb','chart-bar','folder']);
     const GENERIC_FIELDS = {Title_Column:'Title',Description_Column:'Description',URL_Column:'URL',Price_Column:'Price',Status_Column:'Status',ID_Column:'ID'};
     let registryOK = false;
     const SEED_PHARMACIES = [
@@ -331,6 +394,8 @@
       },
       viewed: loadJSON('radar_viewed_v1', {}),
       favorites: loadJSON('radar_favorites_v2', {}),
+      favoriteSnapshots: loadJSON('radar_favorite_snapshots_v1', {}),
+      favoritesOpen:false,
       notes: loadJSON('radar_notes_v2', {}),
       stages: loadJSON('radar_stages_v3', {}),
       syncByTab: {pharmacies:'waiting',speakers:'waiting',deals:'waiting'}
@@ -614,9 +679,9 @@
       });
     }
 
-    function renderStatusBadges(item) {
+    function renderStatusBadges(item, tabKey=state.activeTab) {
       const kind = getStatusKind(item);
-      const viewed = isViewed(state.activeTab,item);
+      const viewed = isViewed(tabKey,item);
       const scannedDate = item.First_Seen_Date || item.Last_Checked_Date || '';
       const checkedDate = item.Last_Checked_Date || '';
 
@@ -922,6 +987,8 @@
         add('board','نظام الإقامة',i=>/نصف إقامة|HB/i.test(i.Board_Basis||'')?'فطور أو نصف إقامة':/فطور|BB/i.test(i.Board_Basis||'')?'فطور':'حسب اختيار الغرفة');
       } else if(sheet==='Restaurants_Deals'||sheet==='Fitness_Spa_Deals'){
         add('category','نوع العرض',i=>catGroup(tab,i));add('area','المنطقة',i=>regionGroup(i.Area));add('venue','اسم المكان',i=>i.Venue_Name);
+      } else if(sheet==='Amman_Celebrations'){
+        add('category','نوع الاحتفال',i=>i.Category); add('venue','المكان',i=>i.Venue); add('date','تاريخ الفعالية',i=>i.Event_Date);
       } else if(tab==='speakers'){
         add('category','المجال',i=>catGroup(tab,i));add('location','الموقع',i=>/عمان|عمّان/i.test(i.Location||'')?'عمّان':/العقبة/.test(i.Location||'')?'العقبة':i.Location);add('organizer','الجهة المنظمة',i=>i.Organizer);
       } else {
@@ -980,6 +1047,118 @@
       }else delete vals.discount;
       if(!root.children.length){const p=document.createElement('p');p.className='facet-hint';p.textContent='تظهر الفلاتر تلقائياً عند توفر بيانات مناسبة في هذا القسم.';root.append(p);}
     }
+
+    const VERIFIED_PRODUCT_LINKS={"SmartBuy|غلاية كهربائية Daewoo سعة 1.7 لتر 2200 واط (DE 1799)": "https://smartbuy-me.com/products/zhr0605st0022", "SmartBuy|مكنسة كهربائية عامودية Spark 3-in-1 خفيفة 600 واط": "https://smartbuy-me.com/products/spark-rm-svh600b-stick-vacuum-ultra-light-3-in-1-design", "SmartBuy|عجانة Daewoo Stand Mixer سعة 5 لتر 1000 واط": "https://smartbuy-me.com/products/daewoo-de206-stand-mixer-5-liter-capacity-silver", "SmartBuy|فرن كهربائي Samix باب زجاجي 30 لتر أسود": "https://smartbuy-me.com/products/sda0609st0041", "SmartBuy|مايكروويف Samsung Solo باب زجاجي كامل 20 لتر أسود": "https://smartbuy-me.com/products/sce0135st0002", "SmartBuy|فرن كهربائي Samix مع مروحة 70 لتر 2000 واط": "https://smartbuy-me.com/products/samix-lx-9325-electric-oven-70-l-capacity-with-2-baking-trays-silver", "SmartBuy|سماعات Sony Truly Wireless لاسلكية أسود": "https://smartbuy-me.com/products/sony-wf-c510-b-headphones-truly-wireless-black", "SmartBuy|ساوند بار TCL 2.1 Channel مع Dolby Audio وصب ووفر لاسلكي": "https://smartbuy-me.com/products/tcl-ts6110-sound-bar-dolby-audio-240w-bluetooth-4-2", "Leaders Center (ليدرز سنتر)|APPLE MagSafe Power Adapter for MacBook Air 45W – White": "https://leaders.jo/en/product/apple-magsafe-power-adapter-for-macbook-air-45w-white/", "Leaders Center (ليدرز سنتر)|Apple USB to Lightning Charging Cable – White": "https://leaders.jo/en/product/apple-usb-c-to-lightning-charging-cable-white/", "Leaders Center (ليدرز سنتر)|عجانة Daewoo سعة 5 لتر 1000 واط": "https://leaders.jo/en/product/daewoo-5-liter-1000-watt-mixer/", "City Center Computers|Apple Mac MINI (Apple M1 8-Core CPU/GPU, 8GB)": "https://citycenter.jo/computer-hardware/pc-and-laptops/apple-mac-mini-late-2020-apple-m1-8-core-cpu-8-core-gpu", "DNA Jordan|سماعة JBL Go 4 Ultra-Portable مقاومة للماء IP67 بلوتوث 5.3": "https://dna.jo/products/jbl-go-4-portable-bluetooth-speaker-black"};
+    const VERIFIED_OFFER_LINKS={"Fairmont Amman — Crystal Lounge|خصم 50% على جميع المخبوزات والكيك المسائية (8 م – 12 ص)": "https://www.fairmont.com/en/hotels/amman/fairmont-amman/dining/crystal-lounge.restaurant.html", "Fairmont Amman — Nasim|Happy Hour — اشترِ 1 واحصل على 1 مجاناً + خصم 30% على أطباق مختارة": "https://www.fairmont.com/en/hotels/amman/fairmont-amman/offers/happy-hour.html", "Centro Mada Amman — FLO Bar (Rotana)|خصم 40% على الطعام والمشروبات يومياً (4 – 7 مساءً)": "https://www.rotana.com/centrohotels/jordan/amman/centromadaamman/", "Four Seasons Amman — Olea|بوفيه برنش يوم رأس السنة (New Year's Day Buffet Brunch)": "https://www.fourseasons.com/amman/dining/menus/olea-new-years-brunch/", "Four Seasons Amman — The Foyer Lounge|تجربة شاي ما بعد الظهيرة الموسمية (Festive Afternoon Tea)": "https://www.fourseasons.com/amman/dining/menus/festive-afternoon-tea/", "فندق توليدو عمّان (Toledo Hotel)|بوفيه إفطار (45 صنفاً) وبوفيه عشاء يومي (35 صنفاً)": "https://www.toledohotel.jo/ar/offers/buffet"};
+    const VERIFIED_PRICE_NOTES = {'DNA Jordan|سماعة JBL Go 4 Ultra-Portable مقاومة للماء IP67 بلوتوث 5.3':'تغير السعر في صفحة المنتج إلى 47.20 د.أ عند التحقق في 28 ديسمبر؛ السعر الظاهر في الرادار هو المرصود سابقاً.'};
+    function productKey(item){return cleaned(item.Store)+'|'+cleaned(item.Product_Name);}
+    function originalLink(item){return safeURL(item.Listing_URL||item.Apply_URL||item.Deal_URL||item.Ticket_URL||'');}
+    function itemLink(tab,item,model){
+      const explicit=safeURL(item.Product_URL||item.Direct_URL||item.Offer_URL||item.Booking_URL);
+      const verified=tab==='deals'?safeURL(VERIFIED_PRODUCT_LINKS[productKey(item)]):safeURL(VERIFIED_OFFER_LINKS[cleaned(item.Venue_Name)+'|'+cleaned(item.Offer_Title)]);
+      const source=originalLink(item);
+      if(verified||explicit)return {url:verified||explicit,label:tab==='deals'?'فتح المنتج':'فتح العرض',direct:true,source};
+      let direct=false;
+      if(source){
+        const u=new URL(source);
+        direct=tab==='pharmacies' || /\/(?:products?|product-details|events|offers)\/[^/]+/i.test(u.pathname)&&!(/\/offers\/shop\//i.test(u.pathname)) || /\/search\/\d+/.test(u.pathname) || /\/diningout\/[^/]+/.test(u.pathname) || /\/offers\/buffet/.test(u.pathname);
+        if(/\/collections\/|\/discounts\/?$|\/special\/|\/calculate-your-installment|\/offers\/shop\/|\/wellness\/spa\.html|\/flights\/|\/index\.php|\/concerts-january-|\/jordan\/?$|\/all\/?$/.test(u.pathname))direct=false;
+        if(u.hostname.includes('thisisamman.com'))direct=false;
+      }
+      if(source&&direct)return {url:source,label:tab==='speakers'?'رابط الفعالية':tab==='deals'?'فتح المنتج':'فتح العرض',direct:true,source};
+      const query=[model?.title,model?.meta,tab==='deals'?'':model?.hint].filter(Boolean).join(' ').slice(0,280);
+      if(query){
+        const host=tab==='deals'&&source?new URL(source).hostname:'';
+        return {url:'https://www.google.com/search?q='+encodeURIComponent((host?'site:'+host+' ':'')+query),label:tab==='deals'?'بحث عن المنتج':'بحث عن العرض',direct:false,source};
+      }
+      return {url:source,label:'عرض المصدر',direct:false,source};
+    }
+    const nonblank=v=>cleaned(v)&&!/^غير محدد$|^ساري حالياً$/.test(cleaned(v));
+    function formatPrice(v) {
+      const x=cleaned(v);if(!x)return '';
+      return priceNum(x)!==null&&!/د\.?أ|JOD|دينار/i.test(x)?x+' د.أ':x;
+    }
+    function entryModel(tab,i){
+      const sheet=TABS[tab]?.sheet||'', fields=[],notes=[];
+      const fact=(label,v)=>{if(nonblank(v))fields.push([label,cleaned(v)]);};
+      const note=(label,v)=>{if(nonblank(v))notes.push([label,cleaned(v)]);};
+      let title='',meta='',hint='',price=formatPrice(i.Price_After_JOD||i.Price_JOD||i.Price),hero='عن العرض';
+      if(tab==='pharmacies'){
+        title=i.Area||'صيدلية للبيع';meta='';hint=i.Offer_Type||'';hero='تفاصيل الإعلان';
+        fact('نوع الفرصة',i.Offer_Type);fact('المساحة',nonblank(i.Size_Sqm)?i.Size_Sqm+' م²':'');fact('رقم التواصل',i.Contact_Phone);fact('المصدر',i.Source);note('تفاصيل العقار',i.Full_Ad_Text);note('معلومات إضافية',i.Extra_Details);
+      }else if(tab==='speakers'){
+        title=i.Event_Name;meta=[i.Location,i.Organizer].filter(nonblank).join(' • ');hint=i.Category||'';hero='عن الفعالية';
+        fact('الموقع',i.Location);fact('الجهة المنظمة',i.Organizer);fact('موعد الفعالية',i.Event_Date);fact('آخر موعد للتقديم',i.Deadline);note('زاوية المشاركة المقترحة',i.Pitch_Angle);
+      }else if(tab==='deals'){
+        title=i.Product_Name;meta=i.Store;hint=catGroup(tab,i);hero='عن المنتج';
+        fact('المتجر',i.Store);fact('التصنيف',i.Category);fact('السعر المرصود قبل الخصم',formatPrice(i.Price_Before_JOD));note('تفاصيل العرض',i.Notes);note('تنبيه تحديث السعر',VERIFIED_PRICE_NOTES[productKey(i)]);
+      }else if(sheet==='Restaurants_Deals'||sheet==='Fitness_Spa_Deals'){
+        title=i.Venue_Name;meta=i.Area;hint=i.Offer_Title;fact('الموقع',i.Area);fact('نوع العرض',catGroup(tab,i));fact('الخصم أو المزايا',i.Discount_Info);fact('ساري حتى',i.Valid_Until);note('المواعيد والحجز',i.Notes);
+      } else if(sheet==='Grocery_Deals'){
+        title=i.Offer_Title;meta=i.Store;hint=catGroup(tab,i);fact('السوبرماركت',i.Store);fact('نوع المنتجات',i.Category);fact('السعر قبل العرض',formatPrice(i.Price_Before_JOD));fact('ساري حتى',i.Valid_Until);note('ملاحظات العرض',i.Notes);
+      } else if(sheet==='Jordan_Hotels'){
+        title=i.Hotel_Name;meta=i.Region;hint=i.Offer_Title;fact('المنطقة',i.Region);fact('نظام الإقامة',i.Board_Basis);fact('ساري حتى',i.Valid_Until);note('ملاحظات الحجز',i.Notes);
+      } else if(sheet==='Travel_Deals'){
+        title=i.Package_Title;meta=[i.Destination,i.Agency].filter(nonblank).join(' • ');hint=i.Duration;fact('الوجهة',i.Destination);fact('المدة',i.Duration);fact('شركة السفر',i.Agency);note('ماذا تشمل الرحلة؟',i.Includes);note('معلومات الحجز',i.Notes);
+      } else if(sheet==='Amman_Celebrations'){
+        title=i.Event_Title;meta=i.Venue;hint=[i.Category,i.Event_Date].filter(nonblank).join(' • ');hero='عن الاحتفال';
+        fact('المكان',i.Venue);fact('الفنان أو المضيف',i.Artist_Or_Host);fact('الموعد',i.Event_Date);fact('نوع الفعالية',i.Category);note('تفاصيل الحفل والحجز',i.Notes);
+      } else {
+        title=i.Title||i.Event_Title||i.Product_Name||'عرض جديد';meta=simpleField(i,'Area','Region','Location','Venue','Store','Agency','Organizer');hint=simpleField(i,'Offer_Title','Category','Type')||cleaned(i.Description).split(' • ')[0];
+        fact('الموقع / الجهة',meta);fact('الموعد',i.Event_Date||i.Valid_Until||i.Deadline);
+        const map={Area:'المنطقة',Region:'المنطقة',Store:'المتجر',Category:'التصنيف',Notes:'ملاحظات',Offer_Title:'العرض',Description:'التفاصيل',Venue:'المكان',Duration:'المدة',Includes:'يشمل'};
+        const keys=String(TABS[tab]?.Description_Column||'Description').split(',').map(x=>x.trim()).filter(Boolean);
+        keys.forEach(k=>{if(cleaned(i[k])!==hint&&cleaned(i[k])!==meta)note(map[k]||k.replace(/_/g,' '),i[k]);});
+      }
+      return {title:cleaned(title)||'عرض جديد',meta:cleaned(meta),hint:cleaned(hint),price,hero,fields,notes};
+    }
+    function compactPrice(i,m){
+      const pct=discountNum(i);
+      if(!m.price&&pct===null)return '';
+      return `<div class="compact-price">${m.price?`<strong>${escapeHTML(m.price)}</strong>`:''}${priceNum(i.Price_Before_JOD)!==null?`<del>${escapeHTML(formatPrice(i.Price_Before_JOD))}</del>`:''}${pct!==null?`<span class="compact-discount">${/حتى/.test(i.Price_JOD||'')?'حتى ':''}${Math.round(pct*10)/10}%</span>`:''}</div>`;
+    }
+    function renderCompactCard(i,idx,tab,fromFavorites=false){
+      const m=entryModel(tab,i), link=itemLink(tab,i,m), key=getItemKey(tab,i), viewed=isViewed(tab,i), fav=!!state.favorites[key];
+      return `<article tabindex="0" class="radar-card compact-card border ${viewed?'is-read':'is-unread'}" data-view-tab="${escapeHTML(tab)}" data-view-index="${idx}" aria-label="${viewed?'إعلان تمت مشاهدته':'إعلان غير مقروء'}">
+        <div class="compact-top"><span class="compact-state">${viewed?'تمت المشاهدة':'غير مقروء'}</span><button type="button" data-action="favorite" data-key="${escapeHTML(key)}" class="compact-fav ${fav?'active':''}" aria-label="${fav?'إزالة من المفضلة':'حفظ في المفضلة'}" aria-pressed="${fav}"><i data-lucide="star" ${fav?'class="fill-amber-400"':''}></i></button></div>
+        ${fromFavorites?`<div class="favorite-section-tag">${escapeHTML(TABS[tab]?.label||'')}</div>`:''}
+        <div><h3>${escapeHTML(m.title)}</h3>${m.meta?`<div class="compact-meta">${escapeHTML(m.meta)}</div>`:''}${m.hint?`<p class="compact-hint">${escapeHTML(m.hint)}</p>`:''}</div>
+        ${compactPrice(i,m)}
+        ${VERIFIED_PRICE_NOTES[productKey(i)]?`<div class="compact-date">تغير السعر لدى المتجر • راجع التفاصيل</div>`:''}
+        <div class="compact-actions"><button type="button" data-action="detail" data-tab-key="${escapeHTML(tab)}" data-index="${idx}">التفاصيل</button>
+        ${link.url?`<a class="${link.direct?'':'search-link'}" href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)} <i data-lucide="external-link"></i></a>`:''}</div>
+        ${viewed?`<button type="button" class="read-restore" data-action="mark-unread">إعادة إلى غير المقروء</button>`:''}
+      </article>`;
+    }
+    function favoriteEntries(){
+      const out=[];
+      for(const [tab,t] of Object.entries(TABS)) (state.data[tab]||[]).forEach((item,idx)=>{
+        const key=getItemKey(tab,item);
+        if(state.favorites[key]){out.push({tab,item,idx,key});state.favoriteSnapshots[key]={tab,title:entryModel(tab,item).title,meta:entryModel(tab,item).meta,source:originalLink(item)};}
+      });
+      const known=new Set(out.map(x=>x.key));
+      for(const [key,value] of Object.entries(state.favorites))if(value&&!known.has(key)){
+        const cached=state.favoriteSnapshots[key];out.push({key,tab:cached?.tab||'',stale:true,title:cached?.title||'إعلان محفوظ',meta:cached?.meta||'لم يعد ظاهراً في البيانات الحالية',source:cached?.source||''});
+      }
+      return out.reverse();
+    }
+    function renderFavorites(){
+      const list=favoriteEntries();
+      const count=document.getElementById('globalFavoriteCount'),preview=document.getElementById('favoritePreview'),panel=document.getElementById('globalFavoritesPanel'),grid=document.getElementById('favoriteGrid'),empty=document.getElementById('favoriteEmpty'),button=document.getElementById('globalFavoritesButton');
+      count.textContent=String(list.length);
+      button.setAttribute('aria-expanded',String(state.favoritesOpen));
+      preview.innerHTML=list.slice(0,4).map(f=>f.stale?`<button type="button" class="favorite-chip" data-action="show-favorites">${escapeHTML(f.title)}</button>`:`<button type="button" class="favorite-chip" data-action="detail" data-tab-key="${escapeHTML(f.tab)}" data-index="${f.idx}">${escapeHTML(entryModel(f.tab,f.item).title)}</button>`).join('');
+      panel.classList.toggle('hidden',!state.favoritesOpen);
+      if(state.favoritesOpen){
+        grid.innerHTML=list.map(f=>f.stale?`<article class="compact-card border border-slate-200"><h3>${escapeHTML(f.title)}</h3><p class="muted-text">إعلان محفوظ غير متوفر حالياً</p>${safeURL(f.source)?`<a class="detail-source" href="${escapeHTML(safeURL(f.source))}" rel="noopener noreferrer" target="_blank">المصدر السابق</a>`:''}<button class="read-restore" type="button" data-action="favorite" data-key="${escapeHTML(f.key)}">إزالة من المفضلة</button></article>`:renderCompactCard(f.item,f.idx,f.tab,true)).join('');
+        empty.classList.toggle('hidden',list.length>0);
+      }
+      saveJSON('radar_favorite_snapshots_v1',state.favoriteSnapshots);
+    }
+    function showFavorites(open=true){state.favoritesOpen=open;renderFavorites();if(window.lucide)lucide.createIcons();}
+    document.getElementById('globalFavoritesButton').addEventListener('click',()=>showFavorites(!state.favoritesOpen));
+    document.getElementById('closeFavorites').addEventListener('click',()=>showFavorites(false));
+
     function getFilteredItems() {
       const tab=state.activeTab, items=state.data[tab]||[], v=selectedFacets(), defs=getFacetDefs(tab,items);
       const list=items.map((item,origIdx)=>({item,origIdx})).filter(({item})=>{
@@ -1034,23 +1213,18 @@
         }
       } else {
         empty.classList.add('hidden');
-        function cardHTML({item,origIdx}){
-          const viewed=isViewed(tab,item);
-          let html=tab==='pharmacies'?renderPharmacyCard(item,origIdx):tab==='speakers'?renderSpeakerCard(item,origIdx):tab==='deals'?renderDealCard(item,origIdx):renderGenericCard(item,origIdx,tab);
-          html=html.replace(/<article class="/,`<article tabindex="0" data-view-tab="${escapeHTML(tab)}" data-view-index="${origIdx}" aria-label="${viewed?'إعلان تمت مشاهدته':'إعلان غير مقروء'}" class="radar-card ${viewed?'is-read':'is-unread'} `);
-          if(viewed)html=html.replace('</article>','<button type="button" class="read-restore" data-action="mark-unread">إعادة إلى غير المقروء</button></article>');
-          return html;
-        }
+        const cardHTML=({item,origIdx})=>renderCompactCard(item,origIdx,tab);
         const group=(groupItems,viewed)=>groupItems.length?`<div class="feed-group ${viewed?'viewed-group':''}"><h2 class="feed-group-heading">${viewed?'تمت المشاهدة':'غير مقروءة'} <span class="badge">${groupItems.length}</span></h2><div class="feed-grid">${groupItems.map(cardHTML).join('')}</div></div>`:'';
         const unread=list.filter(({item})=>!isViewed(tab,item)), read=list.filter(({item})=>isViewed(tab,item));
         container.innerHTML=group(unread,false)+group(read,true);
       }
 
+      renderFavorites();
       if (window.lucide) lucide.createIcons();
     }
 
     function toggleFav(key) {
-      if (state.favorites[key]) delete state.favorites[key];
+      if (state.favorites[key]) {delete state.favorites[key];delete state.favoriteSnapshots[key];}
       else state.favorites[key] = true;
       saveJSON('radar_favorites_v2', state.favorites);
       renderCurrentTab();
@@ -1061,53 +1235,19 @@
       if (!item) return;
       setViewed(tabKey,item,true);
       const key = getItemKey(tabKey, item);
-      const { primaryBadge, datePill } = renderStatusBadges(item);
+      const { primaryBadge, datePill } = renderStatusBadges(item,tabKey);
       const savedNote = state.notes[key] || '';
       const stageOptions=['جديد للمراجعة','تم التواصل','قيد التفاوض','تمت الزيارة','مستبعد'];
 
       document.getElementById('modalBadges').innerHTML = `${primaryBadge} ${datePill}`;
 
-      let rows = '';
-      if (tabKey === 'pharmacies') {
-        rows = `
-          <div>
-            <h3 class="text-lg font-extrabold text-slate-900">${escapeHTML(item.Area || 'عمّان')}</h3>
-            <p class="text-xs font-bold text-brand-700 mt-0.5">${escapeHTML(item.Offer_Type || '')} • ${escapeHTML(item.Price_JOD || 'السعر عند التواصل')}</p>
-          </div>
-          <div class="bg-slate-50 rounded-2xl p-3.5 text-sm text-slate-800 whitespace-pre-line">${escapeHTML(item.Full_Ad_Text || 'لا يوجد نص إضافي')}</div>
-          ${item.Extra_Details ? `<p class="text-xs text-slate-600"><strong class="text-slate-800">تفاصيل إضافية:</strong> ${escapeHTML(item.Extra_Details)}</p>` : ''}
-          ${item.Contact_Phone ? `<p class="text-xs text-slate-600"><strong class="text-slate-800">رقم التواصل:</strong> <span dir="ltr" class="font-bold">${escapeHTML(item.Contact_Phone)}</span></p>` : ''}
-        `;
-      } else if (tabKey === 'speakers') {
-        rows = `
-          <div>
-            <h3 class="text-lg font-extrabold text-slate-900">${escapeHTML(item.Event_Name || '')}</h3>
-            <p class="text-xs font-semibold text-slate-500 mt-0.5">${escapeHTML([item.Organizer, item.Location].filter(Boolean).join(' • '))}</p>
-          </div>
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <div class="bg-slate-50 p-2.5 rounded-xl"><span class="text-slate-500 block">موعد الفعالية</span><strong>${escapeHTML(item.Event_Date || 'غير محدد')}</strong></div>
-            <div class="bg-rose-50 p-2.5 rounded-xl"><span class="text-rose-600 block">آخر موعد للتقديم</span><strong class="text-rose-800">${escapeHTML(item.Deadline || 'غير محدد')}</strong></div>
-          </div>
-          ${item.Pitch_Angle ? `<div class="bg-indigo-50/60 p-3.5 rounded-2xl text-xs text-slate-800"><strong class="block text-indigo-900 mb-1">زاوية الطرح المقترحة:</strong>${escapeHTML(item.Pitch_Angle)}</div>` : ''}
-        `;
-      } else if (tabKey==='deals') {
-        rows = `
-          <div>
-            <h3 class="text-lg font-extrabold text-slate-900">${escapeHTML(item.Product_Name || '')}</h3>
-            <p class="text-xs font-bold text-slate-500 mt-0.5">${escapeHTML([item.Store, item.Category].filter(Boolean).join(' • '))}</p>
-          </div>
-          <div class="flex items-center gap-3 bg-slate-50 p-3 rounded-2xl">
-            <span class="text-xl font-extrabold text-brand-700">${escapeHTML(item.Price_After_JOD || '')} د.أ</span>
-            ${item.Price_Before_JOD ? `<span class="text-sm text-slate-400 line-through">${escapeHTML(item.Price_Before_JOD)} د.أ</span>` : ''}
-            ${discountNum(item)!==null ? `<span class="mr-auto px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-rose-600 text-white">خصم ${Math.round(discountNum(item)*10)/10}%</span>` : ''}
-          </div>
-          ${item.Notes ? `<p class="text-xs text-slate-700 bg-slate-50 p-3 rounded-2xl">${escapeHTML(item.Notes)}</p>` : ''}
-        `;
-      } else {
-        rows = `<h3 class="text-lg font-extrabold text-slate-900">${escapeHTML(item.Title)}</h3>
-          ${item.Price ? `<p class="font-bold text-brand-700">${escapeHTML(item.Price)}</p>`:''}
-          <div class="bg-slate-50 rounded-xl p-3.5 whitespace-pre-line">${escapeHTML(item.Description||'لا يوجد وصف إضافي')}</div>`;
-      }
+      const model=entryModel(tabKey,item),link=itemLink(tabKey,item,model);
+      const rows=`<div class="detail-heading"><h3>${escapeHTML(model.title)}</h3>${model.meta?`<p class="compact-meta">${escapeHTML(model.meta)}</p>`:''}</div>
+        ${compactPrice(item,model)}
+        ${model.hint?`<div class="detail-hero"><h4>${escapeHTML(model.hero)}</h4><p>${escapeHTML(model.hint)}</p></div>`:''}
+        ${model.fields.length?`<div class="detail-facts">${model.fields.map(([label,value])=>`<div class="detail-fact"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join('')}</div>`:''}
+        ${model.notes.map(([label,note])=>`<section class="detail-note"><h4>${escapeHTML(label)}</h4><p>${escapeHTML(note)}</p></section>`).join('')}
+        ${!link.direct&&link.source?`<p class="muted-text">لا يوجد رابط مفرد موثّق لهذا العرض في المصدر الحالي. <a class="detail-source" href="${escapeHTML(link.source)}" target="_blank" rel="noopener noreferrer">فتح صفحة المصدر</a></p>`:''}`;
 
 
       document.getElementById('modalBody').innerHTML = `
@@ -1121,14 +1261,14 @@
         </div>
       `;
 
-      const linkUrl = safeURL(item.Listing_URL || item.Apply_URL || item.Deal_URL || '');
+      const linkUrl = link.url;
       document.getElementById('modalFooter').innerHTML = `
         <button type="button" data-action="save-note" data-key="${escapeHTML(key)}"
           class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">حفظ الملاحظة</button>
         ${linkUrl ? `
           <a href="${escapeHTML(linkUrl)}" target="_blank" rel="noopener noreferrer"
             class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
-            <span>فتح الرابط الأصلي</span>
+            <span>${escapeHTML(link.label)}</span>
             <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
           </a>` : ''}
       `;
@@ -1180,6 +1320,7 @@
       const button=e.target.closest('button[data-action]');
       if(button){
         if(button.dataset.action==='favorite')toggleFav(button.dataset.key);
+        if(button.dataset.action==='show-favorites')showFavorites(true);
         if(button.dataset.action==='copy')copyText(button.dataset.value);
         if(button.dataset.action==='save-note')saveNote(button.dataset.key);
         if(button.dataset.action==='detail')openModal(button.dataset.tabKey,Number(button.dataset.index));
@@ -1203,6 +1344,7 @@
       if(item){setViewed(tab,item,true,false);setTimeout(()=>{updateTabCounts();renderCurrentTab(false);},0);}
     });
     // Init
+    if(window.ResizeObserver){new ResizeObserver(([e])=>document.documentElement.style.setProperty('--header-height',Math.ceil(e.contentRect.height+15)+'px')).observe(document.querySelector('header'));}
     migrateLegacy();
     refreshNavigation();
     updateTabCounts();
