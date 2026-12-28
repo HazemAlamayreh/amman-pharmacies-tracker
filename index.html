@@ -190,6 +190,53 @@
     .ad-image-large img{padding:8px;object-fit:contain;}
     @media(max-width:420px){.ad-image{aspect-ratio:1.7/1;}.ad-image-large{aspect-ratio:auto;height:clamp(180px,42vh,360px);}}
     .ad-image[hidden]{display:none;}
+  
+    /* Compact layout */
+    .preview-subtitle{font-size:11px;color:var(--gold-light);font-weight:700;}
+    .section-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 10px;}
+    .section-intro h2{font-size:23px;font-weight:800;line-height:1.45;margin:0;}
+    .section-intro p{font-size:12px;color:var(--muted);margin:1px 0 0;}
+    .layout-picker{display:inline-flex;align-items:center;gap:3px;padding:3px;background:var(--deep);border:1px solid var(--line);border-radius:9px;}
+    .layout-picker button{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:7px 10px;border-radius:6px;color:var(--muted);}
+    .layout-picker button[aria-pressed="true"]{background:var(--gold);color:var(--navy);}
+    .layout-picker svg{width:14px;height:14px;}
+    #cardsContainer .card-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+    #cardsContainer[data-density="standard"] .card-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+    #cardsContainer .list-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+    #cardsContainer article.compact-card:not(.list-card){justify-content:flex-start;gap:6px;padding:10px!important;}
+    #cardsContainer article.compact-card:not(.list-card) .ad-image{aspect-ratio:1.85/1;}
+    #cardsContainer article.compact-card:not(.list-card) .compact-top{position:static;min-height:22px;gap:5px;}
+    #cardsContainer article.compact-card:not(.list-card) .compact-top .compact-state{padding:0;background:transparent;}
+    #cardsContainer article.compact-card:not(.list-card) .compact-top .compact-fav{width:24px;height:24px;background:var(--deep);}
+    #cardsContainer article.compact-card:not(.list-card):not(:has(.ad-image)) .compact-top{position:static;}
+    #cardsContainer article.compact-card:not(.list-card) h3{-webkit-line-clamp:2;font-size:15px;}
+    #cardsContainer article.compact-card:not(.list-card) .compact-hint{-webkit-line-clamp:1;font-size:11px;min-height:1.4em;line-height:1.4;}
+    #cardsContainer article.compact-card:not(.list-card) .compact-meta{-webkit-line-clamp:1;}
+    #cardsContainer article.compact-card:not(.list-card) .compact-actions{padding-top:7px;margin-top:auto;}
+    #cardsContainer article.compact-card:not(.list-card) .compact-price strong{font-size:18px;}
+    #cardsContainer article.list-card{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;border-radius:12px!important;padding:10px!important;min-height:92px;}
+    .list-date{flex:0 0 88px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--deep);border:1px solid var(--line);border-radius:9px;padding:8px;color:var(--muted);font-size:11px;}
+    .list-date strong{direction:ltr;unicode-bidi:isolate;font-size:22px;line-height:1.15;color:var(--gold-light);font-weight:800;white-space:nowrap;}
+    .list-date span{font-size:12px;line-height:1.2;}
+    .list-date small{font-size:10px;}
+    .list-card .ad-image{width:100px;height:90px;aspect-ratio:auto;flex:0 0 100px;}
+    .list-main{flex:1;min-width:0;}
+    .list-main h3,#cardsContainer .list-main h3{font-size:16px;-webkit-line-clamp:2;}
+    .list-main .compact-meta{font-size:12px;line-height:1.5;-webkit-line-clamp:2;margin:2px 0;}
+    .list-main .compact-hint{font-size:12px;-webkit-line-clamp:1;margin:3px 0;}
+    .list-meta-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:4px;}
+    .list-category{font-size:10px;color:var(--gold-light);background:rgba(211,166,113,.1);border-radius:6px;padding:2px 7px;}
+    .list-side{flex:0 0 164px;display:flex;flex-direction:column;align-items:stretch;gap:6px;}
+    .list-side .compact-price{justify-content:flex-start;}
+    .list-side .compact-actions{border:0;padding:0;gap:6px;}
+    .list-side .compact-actions a,.list-side .compact-actions button{padding:8px 7px;white-space:nowrap;font-size:11px;}
+    .list-side .compact-fav{align-self:flex-end;}
+    .list-card .read-restore{font-size:10px;}
+    @media(min-width:1650px){#cardsContainer .card-grid{grid-template-columns:repeat(5,minmax(0,1fr));}#cardsContainer[data-density="standard"] .card-grid{grid-template-columns:repeat(4,minmax(0,1fr));}}
+    @media(max-width:1180px){#cardsContainer .card-grid{grid-template-columns:repeat(3,minmax(0,1fr));}#cardsContainer[data-density="standard"] .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+    @media(max-width:850px){#cardsContainer .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.list-card{flex-wrap:wrap;}.list-date{flex-basis:72px;}.list-side{flex:1 1 100%;flex-direction:row;align-items:center;}.list-side .compact-actions{margin-inline-start:auto;}.list-side .compact-fav{order:2;}}
+    @media(max-width:420px){#cardsContainer .card-grid,#cardsContainer[data-density="standard"] .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;} #cardsContainer article.compact-card:not(.list-card) h3{font-size:13px;} .list-card .ad-image{width:74px;height:74px;flex-basis:74px;}.list-date{flex-basis:64px;} .list-side .compact-actions button,.list-side .compact-actions a{padding:7px 4px;}}
+
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -258,7 +305,7 @@
         <div class="sidebar-count" id="resultCount" aria-live="polite"></div>
         <div id="facetControls" class="facet-controls"></div>
       </aside>
-      <div class="radar-results">
+      <div class="radar-results"><div class="section-intro"><div><h2 id="activeSectionTitle"></h2><p id="sectionLayoutHint"></p></div><div class="layout-picker" role="group" aria-label="طريقة العرض"><button type="button" id="viewCards" onclick="setLayout('cards')" aria-pressed="false"><i data-lucide="layout-grid"></i> بطاقات</button><button type="button" id="viewList" onclick="setLayout('list')" aria-pressed="false"><i data-lucide="list"></i> قائمة</button></div></div>
       <section class="mb-4 space-y-2.5">
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
@@ -389,6 +436,7 @@
 
     const state = {
       activeTab: 'speakers',
+      layoutPrefs: loadJSON('radar_layout_preferences_v1',{}),
       filter: 'all',
       facets: Object.create(null),
       data: {
@@ -500,9 +548,33 @@
       return `${tabKey}:${item.ID || item.Listing_URL || item.Apply_URL || item.Deal_URL || item.Event_Name || item.Product_Name || item.Area}`;
     }
 
-    function viewKey(tab,item){
+    function legacyViewKey(tab,item){
       const title=String(item.Title||item.Product_Name||item.Event_Name||item.Area||'').trim();
       return JSON.stringify([getItemKey(tab,item),title,item.Listing_URL||item.Deal_URL||item.Apply_URL||'']);
+    }
+    function stableId(tab,item){
+      const id=String(TABS[tab]?.generic?(item.__radarStableId||''):(item.ID||'')).trim();
+      if(!id)return '';
+      const rows=state.data[tab]||[];
+      return rows.filter(row=>String(TABS[tab]?.generic?(row.__radarStableId||''):(row.ID||'')).trim()===id).length===1?id:'';
+    }
+    function viewKey(tab,item){
+      const id=stableId(tab,item);
+      return id?JSON.stringify(['id-v2',tab,id]):legacyViewKey(tab,item);
+    }
+    function migrateViewed(tab){
+      const rows=state.data[tab]||[];
+      const byOldKey=new Map();
+      for(const item of rows){if(stableId(tab,item))byOldKey.set(getItemKey(tab,item),viewKey(tab,item));}
+      let changed=false;
+      for(const [legacy,value] of Object.entries(state.viewed)){
+        let tuple;try{tuple=JSON.parse(legacy);}catch{continue;}
+        if(!Array.isArray(tuple)||tuple[0]==='id-v2'||!byOldKey.has(tuple[0]))continue;
+        const key=byOldKey.get(tuple[0]);
+        if(value&&!state.viewed[key])state.viewed[key]=value;
+        delete state.viewed[legacy];changed=true;
+      }
+      if(changed)saveJSON('radar_viewed_v1',state.viewed);
     }
     function isViewed(tab,item){return Boolean(state.viewed[viewKey(tab,item)]);}
     function setViewed(tab,item,viewed,refresh=true){
@@ -575,7 +647,7 @@
       const id=val(t.ID_Column)||link||title;
       if (!title) return null;
       const price=val(t.Price_Column);
-      return {...row,ID:id, Title:title, Description:desc, Listing_URL:link, Price:price && /_JOD$/i.test(t.Price_Column) && priceNum(price)!==null && !/د\.?أ|JOD/i.test(price) ? price+' د.أ' : price, Status:val(t.Status_Column)||'نشط', First_Seen_Date:val('First_Seen_Date'),Last_Checked_Date:val('Last_Checked_Date'), Deadline:val('Valid_Until')||val('Deadline')};
+      return {...row,ID:id, __radarStableId:val(t.ID_Column), Title:title, Description:desc, Listing_URL:link, Price:price && /_JOD$/i.test(t.Price_Column) && priceNum(price)!==null && !/د\.?أ|JOD/i.test(price) ? price+' د.أ' : price, Status:val(t.Status_Column)||'نشط', First_Seen_Date:val('First_Seen_Date'),Last_Checked_Date:val('Last_Checked_Date'), Deadline:val('Valid_Until')||val('Deadline')};
     }
 
     function setSyncUI(status, text) {
@@ -623,6 +695,7 @@
             const activeRows = allRows.filter(item => !isExpiredItem(key, item));
             state.expiredHiddenCount[key] = allRows.length - activeRows.length;
             state.data[key] = activeRows.reverse();
+            migrateViewed(key);
           } else state.syncByTab[key] = 'error';
         });
         const nowStr = new Date().toLocaleTimeString('ar-JO', {hour:'2-digit', minute:'2-digit',second:'2-digit'});
@@ -1188,7 +1261,7 @@
         if(/سهرة عائلية|بوفيه/.test(i.Category||''))hint='عشاء وبوفيه مفتوح وساكسفون حي';
         else if(cleaned(i.Event_Date).startsWith('2026-12-31'))hint=hint+' • ليلة رأس السنة';
       }
-      // Optional structured fields from future sheet updates take precedence for the preview only.
+      // Optional structured fields from future sheet updates take precedence when provided.
       title=cleaned(i.Card_Title||i.Short_Title)||title||full.title;
       meta=cleaned(i.Card_Subtitle||i.Short_Subtitle)||meta;
       hint=cleaned(i.Card_Hint||i.Short_Description)||hint;
@@ -1300,10 +1373,43 @@
     }
     document.getElementById('resetFacets').addEventListener('click',()=>{state.facets[state.activeTab]=Object.create(null);state.filter='all';updateActiveStyles();renderCurrentTab();});
 
+
+    function eventSection(tab){return tab==='speakers'||TABS[tab]?.sheet==='Amman_Celebrations';}
+    function productSection(tab){return tab==='deals'||TABS[tab]?.sheet==='Grocery_Deals';}
+    function getLayout(tab){return state.layoutPrefs[tab] || (eventSection(tab)?'list':'cards');}
+    function setLayout(layout){if(!['cards','list'].includes(layout))return; state.layoutPrefs[state.activeTab]=layout;saveJSON('radar_layout_preferences_v1',state.layoutPrefs);renderCurrentTab(false);}
+    function updateLayoutUI(tab){
+      const layout=getLayout(tab);
+      document.getElementById('activeSectionTitle').textContent=TABS[tab]?.label||'';
+      document.getElementById('sectionLayoutHint').textContent=eventSection(tab)?'أقرب المواعيد أولاً، مع تفاصيل مختصرة وواضحة':productSection(tab)?'قارن المنتجات والأسعار بسرعة':'استكشف الفرص واختر الإعلان للتفاصيل';
+      document.getElementById('viewCards').setAttribute('aria-pressed',String(layout==='cards'));
+      document.getElementById('viewList').setAttribute('aria-pressed',String(layout==='list'));
+      document.getElementById('cardsContainer').dataset.density=productSection(tab)?'dense':'standard';
+    }
+    function eventDateKey(i){return String(i.Event_Date||'').match(/\d{4}-\d{2}-\d{2}/)?.[0]||'9999-12-31';}
+    function dateTile(i){
+      let a=String(i.Event_Date||'').match(/\d{4}-\d{2}-\d{2}/g)||[];
+      if(!a.length)return '<div class="list-date"><span>الموعد</span><small>يُراجع بالتفاصيل</small></div>';
+      let d=new Date(a[0]+'T12:00:00Z'), end=a[1]&&new Date(a[1]+'T12:00:00Z');
+      const same=end&&a[1].slice(0,7)===a[0].slice(0,7),range=same?d.getUTCDate()+'–'+end.getUTCDate():d.getUTCDate();
+      const month=d.toLocaleDateString('ar-JO',{month:'short',timeZone:'UTC'});
+      return '<div class="list-date"><strong>'+escapeHTML(range)+'</strong><span>'+escapeHTML(month)+'</span><small>'+d.getUTCFullYear()+'</small></div>';
+    }
+    function renderListCard(i,idx,tab){
+      const full=entryModel(tab,i), m=shortCardModel(tab,i), link=itemLink(tab,i,full), key=getItemKey(tab,i), viewed=isViewed(tab,i), fav=!!state.favorites[key],event=eventSection(tab);
+      const meta=event?[i.Location||i.Venue,i.Organizer].filter(nonblank).join(' • '):m.meta;
+      return `<article tabindex="0" class="radar-card compact-card list-card border ${viewed?'is-read':'is-unread'}" data-view-tab="${escapeHTML(tab)}" data-view-index="${idx}" aria-label="${viewed?'إعلان تمت مشاهدته':'إعلان غير مقروء'}">
+      ${event?dateTile(i):''}${adImage(i,m.title)}
+      <div class="list-main"><div class="list-meta-line"><span class="compact-state">${viewed?'تمت المشاهدة':'غير مقروء'}</span>${event&&i.Category?`<span class="list-category">${escapeHTML(catGroup(tab,i)||i.Category)}</span>`:''}</div><h3>${escapeHTML(m.title)}</h3>${meta?`<div class="compact-meta">${escapeHTML(meta)}</div>`:''}${!event&&m.hint?`<p class="compact-hint">${escapeHTML(m.hint)}</p>`:''}</div>
+      <div class="list-side"><button type="button" data-action="favorite" data-key="${escapeHTML(key)}" class="compact-fav ${fav?'active':''}" aria-label="${fav?'إزالة من المفضلة':'حفظ في المفضلة'}" aria-pressed="${fav}"><i data-lucide="star" ${fav?'class="fill-amber-400"':''}></i></button>${cardPrice(i,m)}<div class="compact-actions"><button type="button" data-action="detail" data-tab-key="${escapeHTML(tab)}" data-index="${idx}">التفاصيل</button>${link.url?`<a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)}</a>`:''}</div>${viewed?`<button type="button" class="read-restore" data-action="mark-unread">إعادة إلى غير المقروء</button>`:''}</div></article>`;
+    }
+
     function renderCurrentTab(rebuildFacets=true) {
       const tab = state.activeTab;
+      updateLayoutUI(tab);
       if(rebuildFacets)renderFacets();
       const list = getFilteredItems();
+      if(eventSection(tab)&&!selectedFacets().sort)list.sort((a,b)=>eventDateKey(a.item).localeCompare(eventDateKey(b.item)));
       document.getElementById('resultCount').textContent='عرض ' + list.length + ' من ' + (state.data[tab]||[]).length + ' نتيجة';
       const container = document.getElementById('cardsContainer');
       const empty = document.getElementById('emptyState');
@@ -1335,8 +1441,8 @@
         }
       } else {
         empty.classList.add('hidden');
-        const cardHTML=({item,origIdx})=>renderCompactCard(item,origIdx,tab);
-        const group=(groupItems,viewed)=>groupItems.length?`<div class="feed-group ${viewed?'viewed-group':''}"><h2 class="feed-group-heading">${viewed?'تمت المشاهدة':'غير مقروءة'} <span class="badge">${groupItems.length}</span></h2><div class="feed-grid">${groupItems.map(cardHTML).join('')}</div></div>`:'';
+        const layout=getLayout(tab); const cardHTML=({item,origIdx})=>layout==='list'?renderListCard(item,origIdx,tab):renderCompactCard(item,origIdx,tab);
+        const group=(groupItems,viewed)=>groupItems.length?`<div class="feed-group ${viewed?'viewed-group':''}"><h2 class="feed-group-heading">${viewed?'تمت المشاهدة':'غير مقروءة'} <span class="badge">${groupItems.length}</span></h2><div class="feed-grid ${layout==='list'?'list-grid':'card-grid'}">${groupItems.map(cardHTML).join('')}</div></div>`:'';
         const unread=list.filter(({item})=>!isViewed(tab,item)), read=list.filter(({item})=>isViewed(tab,item));
         container.innerHTML=group(unread,false)+group(read,true);
       }
