@@ -140,7 +140,7 @@
     .compact-fav{border:1px solid var(--line);width:29px;height:29px;display:grid;place-items:center;border-radius:8px;color:var(--muted);flex-shrink:0;}
     .compact-fav.active{color:var(--gold-light);background:rgba(211,166,113,.10);border-color:var(--gold);}
     .compact-fav svg{width:15px;height:15px;}
-    .compact-card h3,#cardsContainer article.compact-card h3 {font-size:14px;font-weight:800;line-height:1.55;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+    .compact-card h3,#cardsContainer article.compact-card h3 {font-size:15px;font-weight:800;line-height:1.55;margin:0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
     .compact-meta{color:var(--muted);font-size:11px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
     .compact-hint{font-size:12px;color:var(--ink);line-height:1.65;margin:4px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
     .compact-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px;margin:2px 0;}
@@ -181,6 +181,12 @@
     @media(max-width:850px){.radar-layout{grid-template-columns:1fr;}.radar-sidebar{position:static;max-height:none;}.feed-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
     @media(max-width:420px){.feed-grid{grid-template-columns:1fr;}.detail-facts{grid-template-columns:1fr;}}
 
+
+    .ad-image {aspect-ratio:2.15/1;overflow:hidden;display:grid;place-items:center;border:1px solid var(--line);border-radius:8px;background:var(--deep);}
+    .ad-image img{display:block;width:100%;height:100%;object-fit:contain;}
+    .ad-image-large{aspect-ratio:auto;max-height:320px;min-height:100px;}
+    .ad-image-large img{max-height:320px;height:auto;object-fit:contain;}
+    .ad-image[hidden]{display:none;}
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -911,7 +917,7 @@
     function priceNum(v) {
       const x=arabicDigits(v);
       if (!x || /%|خصم|رصيد|غير محدد|مجاني|discount/i.test(x)) return null;
-      const m=x.match(/^(?:من\s+|ابتداءً?\s+من\s+)?([0-9][0-9,]*(?:\.[0-9]+)?)/);
+      const m=x.match(/^(?:من\s+|ابتداءً?\s+من\s+)?(?:~\s*)?([0-9][0-9,]*(?:\.[0-9]+)?)/);
       if (!m) return null;
       const n=Number(m[1].replace(/,/g,''));return Number.isFinite(n)&&n>=0?n:null;
     }
@@ -1061,11 +1067,11 @@
       let direct=false;
       if(source){
         const u=new URL(source);
-        direct=tab==='pharmacies' || /\/(?:products?|product-details|events|offers)\/[^/]+/i.test(u.pathname)&&!(/\/offers\/shop\//i.test(u.pathname)) || /\/search\/\d+/.test(u.pathname) || /\/diningout\/[^/]+/.test(u.pathname) || /\/offers\/buffet/.test(u.pathname);
+        direct=tab==='pharmacies' || /\/(?:products?|product-details|events?|offers)\/[^/]+/i.test(u.pathname)&&!(/\/offers\/shop\//i.test(u.pathname)) || /\/search\/\d+/.test(u.pathname) || /\/diningout\/[^/]+/.test(u.pathname) || /\/offers\/buffet/.test(u.pathname);
         if(/\/collections\/|\/discounts\/?$|\/special\/|\/calculate-your-installment|\/offers\/shop\/|\/wellness\/spa\.html|\/flights\/|\/index\.php|\/concerts-january-|\/jordan\/?$|\/all\/?$/.test(u.pathname))direct=false;
         if(u.hostname.includes('thisisamman.com'))direct=false;
       }
-      if(source&&direct)return {url:source,label:tab==='speakers'?'رابط الفعالية':tab==='deals'?'فتح المنتج':'فتح العرض',direct:true,source};
+      if(source&&direct)return {url:source,label:tab==='speakers'?'رابط الفعالية':tab==='deals'?'فتح المنتج':TABS[tab]?.sheet==='Amman_Celebrations'?'رابط الحجز':'فتح العرض',direct:true,source};
       const query=[model?.title,model?.meta,tab==='deals'?'':model?.hint].filter(Boolean).join(' ').slice(0,280);
       if(query){
         const host=tab==='deals'&&source?new URL(source).hostname:'';
@@ -1112,18 +1118,128 @@
       }
       return {title:cleaned(title)||'عرض جديد',meta:cleaned(meta),hint:cleaned(hint),price,hero,fields,notes};
     }
+
+    const PRODUCT_CARD_COPY={"SmartBuy|غلاية كهربائية Daewoo سعة 1.7 لتر 2200 واط (DE 1799)": ["غلاية Daewoo DE 1799", "سعة 1.7 لتر • 2200 واط"], "SmartBuy|مكنسة كهربائية عامودية Spark 3-in-1 خفيفة 600 واط": ["مكنسة Spark 3-in-1", "عامودية خفيفة • 600 واط"], "SmartBuy|عجانة Daewoo Stand Mixer سعة 5 لتر 1000 واط": ["عجانة Daewoo Stand Mixer", "سعة 5 لتر • 1000 واط"], "SmartBuy|فرن كهربائي Samix باب زجاجي 30 لتر أسود": ["فرن كهربائي Samix 30 لتر", "باب زجاجي • أسود"], "SmartBuy|مايكروويف Samsung Solo باب زجاجي كامل 20 لتر أسود": ["مايكروويف Samsung Solo", "20 لتر • أسود"], "SmartBuy|فرن كهربائي Samix مع مروحة 70 لتر 2000 واط": ["فرن Samix 70 لتر", "مروحة • 2000 واط"], "SmartBuy|سماعات Sony Truly Wireless لاسلكية أسود": ["سماعات Sony WF-C510/B", "لاسلكية • أسود"], "SmartBuy|ساوند بار TCL 2.1 Channel مع Dolby Audio وصب ووفر لاسلكي": ["ساوند بار TCL TS6110", "2.1 قناة • Dolby Audio"], "Leaders Center (ليدرز سنتر)|APPLE MagSafe Power Adapter for MacBook Air 45W – White": ["شاحن Apple MagSafe 45W", "لـ MacBook Air • أبيض"], "Leaders Center (ليدرز سنتر)|Apple USB to Lightning Charging Cable – White": ["كابل Apple USB-C إلى Lightning", "أبيض"], "Leaders Center (ليدرز سنتر)|عجانة Daewoo سعة 5 لتر 1000 واط": ["عجانة Daewoo 5 لتر", "1000 واط"], "City Center Computers|Apple Mac MINI (Apple M1 8-Core CPU/GPU, 8GB)": ["Apple Mac Mini M1", "8GB • معالج ورسوميات 8-Core"], "DNA Jordan|سماعة JBL Go 4 Ultra-Portable مقاومة للماء IP67 بلوتوث 5.3": ["سماعة JBL Go 4", "مقاومة للماء IP67 • Bluetooth 5.3"]};
+    const arMonths=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+    function shortText(v,n=86){
+      const t=cleaned(v).replace(/\s+/g,' ');
+      if(t.length<=n)return t;
+      const k=t.lastIndexOf(' ',n);
+      return t.slice(0,k>=n*.60?k:n).replace(/[،,:؛.\s]+$/,'')+'…';
+    }
+    function prettyDate(v){
+      const x=cleaned(v),m=x.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if(!m||!arMonths[Number(m[2])-1])return x;
+      const first=Number(m[3])+' '+arMonths[Number(m[2])-1]+' '+m[1];
+      const next=x.slice(10).match(/(\d{4})-(\d{2})-(\d{2})/);
+      return next&&arMonths[Number(next[2])-1]? Number(m[3])+' '+arMonths[Number(m[2])-1]+' – '+Number(next[3])+' '+arMonths[Number(next[2])-1]+' '+next[1]:first;
+    }
+    function removeTranslation(v){
+      return cleaned(v).replace(/\s*\(([^()]*)\)/g,(full,inner)=>/[A-Za-z]/.test(inner)&&!/[\u0600-\u06ff\d]/.test(inner)?'':full).trim();
+    }
+    function shortCardModel(tab,i){
+      const full=entryModel(tab,i),sheet=TABS[tab]?.sheet||'';
+      let {title,meta,hint}=full;
+      if(tab==='pharmacies'){
+        title=cleaned(i.Offer_Type)||'فرصة صيدلية';
+        title=title.replace('خلو / بيع','بيع').replace('خلو / محل','محل بخلو');
+        meta=i.Area||'عمّان';
+        hint=nonblank(i.Size_Sqm)?'المساحة: '+i.Size_Sqm+' م²': '';
+      }else if(tab==='speakers'){
+        title=cleaned(i.Event_Name).replace(/\s*\([^)]{26,}\)/g,'').trim();
+        meta=[i.Location,prettyDate(i.Event_Date)].filter(nonblank).join(' • ');
+        hint=catGroup(tab,i)||i.Category;
+      }else if(tab==='deals'){
+        const copy=PRODUCT_CARD_COPY[productKey(i)];
+        if(copy){title=copy[0];hint=copy[1];}else{title=shortText(i.Product_Name,72);hint=catGroup(tab,i);}
+        meta=cleaned(i.Store);
+      }else if(sheet==='Restaurants_Deals'||sheet==='Fitness_Spa_Deals'){
+        const venue=cleaned(i.Venue_Name), parts=venue.split(' — ');
+        if(parts.length===2 && !/[\u0600-\u06ff]/.test(parts[1])){
+          title=parts[1].replace(/\s*\([^)]*\)$/,'');
+          meta=[parts[0],i.Area].filter(nonblank).join(' • ');
+        }else{title=removeTranslation(venue);meta=i.Area;}
+        hint=cleaned(i.Offer_Title);
+        // Remove only duplicate English translations, never the Arabic numbers or conditions.
+        hint=hint.replace(/\s*\(([A-Za-z][A-Za-z\s'’\-]+)\)/g,'').trim();
+      }else if(sheet==='Grocery_Deals'){
+        title=cleaned(i.Offer_Title).replace(/^عرض\s+/,'').replace(/\s*\(([A-Za-z][A-Za-z\s\-]+)\)/g,'').trim();
+        meta=i.Store;hint=catGroup(tab,i);
+      }else if(sheet==='Jordan_Hotels'){
+        title=cleaned(i.Hotel_Name).replace(/\s*\(الحجز المباشر\)\s*$/,'').trim();
+        meta=[i.Region,cleaned(i.Board_Basis).replace(/\s*\(BB\)|\s*\(HB\)/g,'')].filter(nonblank).join(' • ');
+        hint=i.Offer_Title;
+      }else if(sheet==='Travel_Deals'){
+        title=cleaned(i.Package_Title).split(' — ')[0];
+        if(title==='باقات سياحية متعددة الوجهات من عمّان'||!title)title=i.Destination||full.title;
+        meta=[i.Agency,i.Duration].filter(nonblank).join(' • ');
+        hint=cleaned(i.Destination);if(!hint||title.includes(hint))hint=cleaned(i.Includes);
+      }else if(sheet==='Amman_Celebrations'){
+        const host=cleaned(i.Artist_Or_Host);
+        title=/سهرة عائلية|بوفيه/.test(i.Category||'')?'سهرة رأس السنة العائلية':host.replace(/\s*\([A-Za-z][^)]*\)/g,'').trim()||i.Event_Title;
+        meta=[i.Venue,prettyDate(i.Event_Date)].filter(nonblank).join(' • ');
+        hint=cleaned(i.Category);
+        if(/سهرة عائلية|بوفيه/.test(i.Category||''))hint='عشاء وبوفيه مفتوح وساكسفون حي';
+        else if(cleaned(i.Event_Date).startsWith('2026-12-31'))hint=hint+' • ليلة رأس السنة';
+      }
+      // Optional structured fields from future sheet updates take precedence for the preview only.
+      title=cleaned(i.Card_Title||i.Short_Title)||title||full.title;
+      meta=cleaned(i.Card_Subtitle||i.Short_Subtitle)||meta;
+      hint=cleaned(i.Card_Hint||i.Short_Description)||hint;
+      if(hint&&[title,meta].some(x=>cleaned(x)===cleaned(hint)))hint='';
+      return {...full,title:shortText(title,72),meta:shortText(meta,85),hint:shortText(hint,104)};
+    }
+    function displayMoney(v){
+      const x=arabicDigits(v);
+      if(!x||priceNum(x)===null)return '';
+      const fmt=n=>Number(n.replace(/,/g,'')).toLocaleString('en-US',{maximumFractionDigits:2});
+      const range=x.match(/^\s*([0-9,.]+)\s*[-–]\s*([0-9,.]+)(?:\s*(?:د\.?أ|JOD))?\s*$/i);
+      if(range)return 'من '+fmt(range[1])+' إلى '+fmt(range[2])+' د.أ';
+      const plus=x.match(/^\s*([0-9,.]+)\s*(\+{1,2})(?:\s*(?:د\.?أ|JOD))?\s*$/i);
+      if(plus)return plus[2]==='+'?'من '+fmt(plus[1])+' د.أ':fmt(plus[1])+' د.أ ++';
+      const plain=x.match(/^\s*([0-9,.]+)(?:\s*(?:د\.?أ|JOD|دينار))?\s*$/i);
+      if(plain)return fmt(plain[1])+' د.أ';
+      return formatPrice(v);
+    }
+    function cardPrice(i,m){
+      const raw=i.Price_After_JOD||i.Price_JOD||i.Price, visible=displayMoney(raw);
+      const pct=discountNum(i), before=displayMoney(i.Price_Before_JOD);
+      if(!visible&&pct===null){
+        const text=cleaned(raw);
+        if(/حسب فئة المقعد|خصم طلابي|حسب البرنامج|حسب الغرفة/.test(text))return '<div class="compact-date">'+escapeHTML(text)+'</div>';
+        return '';
+      }
+      return `<div class="compact-price">${visible?`<strong>${escapeHTML(visible)}</strong>`:''}${before?`<del>${escapeHTML(before)}</del>`:''}${pct!==null?`<span class="compact-discount">${/حتى/.test(i.Price_JOD||'')?'حتى ':'خصم '}${Math.round(pct*10)/10}%</span>`:''}</div>`;
+    }
+
     function compactPrice(i,m){
       const pct=discountNum(i);
       if(!m.price&&pct===null)return '';
       return `<div class="compact-price">${m.price?`<strong>${escapeHTML(m.price)}</strong>`:''}${priceNum(i.Price_Before_JOD)!==null?`<del>${escapeHTML(formatPrice(i.Price_Before_JOD))}</del>`:''}${pct!==null?`<span class="compact-discount">${/حتى/.test(i.Price_JOD||'')?'حتى ':''}${Math.round(pct*10)/10}%</span>`:''}</div>`;
     }
+    function imageForItem(i) {
+      const candidates=[i.Image_URL,i.Image_Url,i.ImageURL,i.Photo_URL,i.Product_Image_URL,i.Image,i.Photo];
+      for(const raw of candidates){
+        const url=safeURL(raw);if(!url||!url.startsWith('https://'))continue;
+        try{const u=new URL(url);if(!u.username&&!u.password)return u.href;}catch{}
+      }
+      return '';
+    }
+    function adImage(i,title,large=false){
+      const url=imageForItem(i);if(!url)return '';
+      return `<div class="ad-image ${large?'ad-image-large':''}"><img src="${escapeHTML(url)}" alt="${escapeHTML('صورة '+title)}" loading="${large?'eager':'lazy'}" decoding="async" referrerpolicy="no-referrer"></div>`;
+    }
+    document.addEventListener('error',e=>{
+      if(e.target?.matches?.('.ad-image img'))e.target.parentElement.hidden=true;
+    },true);
     function renderCompactCard(i,idx,tab,fromFavorites=false){
-      const m=entryModel(tab,i), link=itemLink(tab,i,m), key=getItemKey(tab,i), viewed=isViewed(tab,i), fav=!!state.favorites[key];
+      const full=entryModel(tab,i), m=shortCardModel(tab,i), link=itemLink(tab,i,full), key=getItemKey(tab,i), viewed=isViewed(tab,i), fav=!!state.favorites[key];
       return `<article tabindex="0" class="radar-card compact-card border ${viewed?'is-read':'is-unread'}" data-view-tab="${escapeHTML(tab)}" data-view-index="${idx}" aria-label="${viewed?'إعلان تمت مشاهدته':'إعلان غير مقروء'}">
         <div class="compact-top"><span class="compact-state">${viewed?'تمت المشاهدة':'غير مقروء'}</span><button type="button" data-action="favorite" data-key="${escapeHTML(key)}" class="compact-fav ${fav?'active':''}" aria-label="${fav?'إزالة من المفضلة':'حفظ في المفضلة'}" aria-pressed="${fav}"><i data-lucide="star" ${fav?'class="fill-amber-400"':''}></i></button></div>
         ${fromFavorites?`<div class="favorite-section-tag">${escapeHTML(TABS[tab]?.label||'')}</div>`:''}
+        ${adImage(i,m.title)}
         <div><h3>${escapeHTML(m.title)}</h3>${m.meta?`<div class="compact-meta">${escapeHTML(m.meta)}</div>`:''}${m.hint?`<p class="compact-hint">${escapeHTML(m.hint)}</p>`:''}</div>
-        ${compactPrice(i,m)}
+        ${cardPrice(i,m)}
         ${VERIFIED_PRICE_NOTES[productKey(i)]?`<div class="compact-date">تغير السعر لدى المتجر • راجع التفاصيل</div>`:''}
         <div class="compact-actions"><button type="button" data-action="detail" data-tab-key="${escapeHTML(tab)}" data-index="${idx}">التفاصيل</button>
         ${link.url?`<a class="${link.direct?'':'search-link'}" href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)} <i data-lucide="external-link"></i></a>`:''}</div>
@@ -1134,7 +1250,7 @@
       const out=[];
       for(const [tab,t] of Object.entries(TABS)) (state.data[tab]||[]).forEach((item,idx)=>{
         const key=getItemKey(tab,item);
-        if(state.favorites[key]){out.push({tab,item,idx,key});state.favoriteSnapshots[key]={tab,title:entryModel(tab,item).title,meta:entryModel(tab,item).meta,source:originalLink(item)};}
+        if(state.favorites[key]){out.push({tab,item,idx,key});state.favoriteSnapshots[key]={tab,title:shortCardModel(tab,item).title,meta:shortCardModel(tab,item).meta,source:originalLink(item)};}
       });
       const known=new Set(out.map(x=>x.key));
       for(const [key,value] of Object.entries(state.favorites))if(value&&!known.has(key)){
@@ -1147,7 +1263,7 @@
       const count=document.getElementById('globalFavoriteCount'),preview=document.getElementById('favoritePreview'),panel=document.getElementById('globalFavoritesPanel'),grid=document.getElementById('favoriteGrid'),empty=document.getElementById('favoriteEmpty'),button=document.getElementById('globalFavoritesButton');
       count.textContent=String(list.length);
       button.setAttribute('aria-expanded',String(state.favoritesOpen));
-      preview.innerHTML=list.slice(0,4).map(f=>f.stale?`<button type="button" class="favorite-chip" data-action="show-favorites">${escapeHTML(f.title)}</button>`:`<button type="button" class="favorite-chip" data-action="detail" data-tab-key="${escapeHTML(f.tab)}" data-index="${f.idx}">${escapeHTML(entryModel(f.tab,f.item).title)}</button>`).join('');
+      preview.innerHTML=list.slice(0,4).map(f=>f.stale?`<button type="button" class="favorite-chip" data-action="show-favorites">${escapeHTML(f.title)}</button>`:`<button type="button" class="favorite-chip" data-action="detail" data-tab-key="${escapeHTML(f.tab)}" data-index="${f.idx}">${escapeHTML(shortCardModel(f.tab,f.item).title)}</button>`).join('');
       panel.classList.toggle('hidden',!state.favoritesOpen);
       if(state.favoritesOpen){
         grid.innerHTML=list.map(f=>f.stale?`<article class="compact-card border border-slate-200"><h3>${escapeHTML(f.title)}</h3><p class="muted-text">إعلان محفوظ غير متوفر حالياً</p>${safeURL(f.source)?`<a class="detail-source" href="${escapeHTML(safeURL(f.source))}" rel="noopener noreferrer" target="_blank">المصدر السابق</a>`:''}<button class="read-restore" type="button" data-action="favorite" data-key="${escapeHTML(f.key)}">إزالة من المفضلة</button></article>`:renderCompactCard(f.item,f.idx,f.tab,true)).join('');
@@ -1243,6 +1359,7 @@
 
       const model=entryModel(tabKey,item),link=itemLink(tabKey,item,model);
       const rows=`<div class="detail-heading"><h3>${escapeHTML(model.title)}</h3>${model.meta?`<p class="compact-meta">${escapeHTML(model.meta)}</p>`:''}</div>
+        ${adImage(item,model.title,true)}
         ${compactPrice(item,model)}
         ${model.hint?`<div class="detail-hero"><h4>${escapeHTML(model.hero)}</h4><p>${escapeHTML(model.hint)}</p></div>`:''}
         ${model.fields.length?`<div class="detail-facts">${model.fields.map(([label,value])=>`<div class="detail-fact"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join('')}</div>`:''}
