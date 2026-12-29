@@ -238,6 +238,32 @@
     @media(max-width:850px){#cardsContainer .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.list-card{flex-wrap:wrap;}.list-date{flex-basis:72px;}.list-side{flex:1 1 100%;flex-direction:row;align-items:center;}.list-side .compact-actions{margin-inline-start:auto;}.list-side .compact-fav{order:2;}}
     @media(max-width:420px){#cardsContainer .card-grid,#cardsContainer[data-density="standard"] .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;} #cardsContainer article.compact-card:not(.list-card) h3{font-size:13px;} .list-card .ad-image{width:74px;height:74px;flex-basis:74px;}.list-date{flex-basis:64px;} .list-side .compact-actions button,.list-side .compact-actions a{padding:7px 4px;}}
 
+
+    /* Mobile: give listings the viewport, not a persistent header. */
+    .mobile-filter-toggle{display:none;}
+    @media(max-width:850px){
+      body > header{position:static!important;top:auto!important;}
+      body > header > .radar-wide{padding:9px 12px 7px!important;}
+      body > header > .radar-wide > div:first-child{margin-bottom:7px!important;}
+      #sectionNav{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;padding:4px!important;}
+      #sectionNav .tab-btn{flex-direction:row!important;gap:4px!important;padding:5px 4px!important;min-height:38px;font-size:11px!important;}
+      #sectionNav .tab-label{white-space:normal;line-height:1.3;text-align:center;}
+      #sectionNav .tab-btn > svg{display:none;}
+      #sectionNav .tab-count{font-size:10px;padding:2px 5px;}
+      .radar-layout{gap:9px;}
+      .radar-sidebar{padding:8px 10px!important;}
+      .sidebar-header{margin-bottom:6px;}
+      .sidebar-header h2,.sidebar-eyebrow{display:none;}
+      .mobile-filter-toggle{display:inline-flex;align-items:center;gap:6px;color:var(--gold-light);font-size:13px;font-weight:800;min-height:36px;}
+      .mobile-filter-toggle::after{content:'⌄';font-size:15px;}
+      .mobile-filter-toggle[aria-expanded="true"]::after{content:'⌃';}
+      .radar-sidebar:not(.mobile-filters-open) #facetControls,
+      .radar-sidebar:not(.mobile-filters-open) #resetFacets{display:none;}
+      .radar-sidebar:not(.mobile-filters-open) .sidebar-count{border:0;padding:0;margin:0;font-size:11px;}
+      .radar-sidebar:not(.mobile-filters-open) .sidebar-header{margin-bottom:0;}
+      .radar-sidebar:not(.mobile-filters-open){display:flex;align-items:center;justify-content:space-between;gap:8px;}
+    }
+
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -302,7 +328,7 @@
     </section>
     <div class="radar-layout">
       <aside class="radar-sidebar" aria-label="فلاتر القسم">
-        <div class="sidebar-header"><div><div class="sidebar-eyebrow">تخصيص العرض</div><h2>الفلاتر</h2></div><button id="resetFacets" type="button" class="reset-filters">مسح الفلاتر</button></div>
+        <div class="sidebar-header"><button type="button" class="mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="facetControls">الفلاتر</button><div><div class="sidebar-eyebrow">تخصيص العرض</div><h2>الفلاتر</h2></div><button id="resetFacets" type="button" class="reset-filters">مسح الفلاتر</button></div>
         <div class="sidebar-count" id="resultCount" aria-live="polite"></div>
         <div id="facetControls" class="facet-controls"></div>
       </aside>
@@ -738,7 +764,17 @@
       
       updateActiveStyles();
       renderCurrentTab();
+      if(window.matchMedia('(max-width:850px)').matches){
+        setMobileFilters(false);
+        requestAnimationFrame(()=>document.querySelector('.radar-layout').scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
+      }
     }
+
+    function setMobileFilters(open){
+      document.querySelector('.radar-sidebar').classList.toggle('mobile-filters-open',open);
+      document.getElementById('mobileFilterToggle').setAttribute('aria-expanded',String(open));
+    }
+    document.getElementById('mobileFilterToggle').addEventListener('click',e=>setMobileFilters(e.currentTarget.getAttribute('aria-expanded')!=='true'));
 
     function setFilter(f) {
       state.filter = f;
