@@ -264,6 +264,16 @@
       .radar-sidebar:not(.mobile-filters-open){display:flex;align-items:center;justify-content:space-between;gap:8px;}
     }
 
+
+    .compact-top-tools{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+    .wa-share{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:29px;padding:4px 7px;border:1px solid #317a56;border-radius:8px;color:#95efb8;background:#123e30;font-size:11px;font-weight:800;line-height:1.2;text-decoration:none;white-space:nowrap;}
+    .wa-share:hover,.wa-share:focus-visible{background:#1c5540;color:#c7ffdb;}
+    .wa-share svg{width:15px;height:15px;flex-shrink:0;}
+    #modalFooter{flex-wrap:wrap;}
+    #modalFooter .wa-share{min-height:36px;padding:7px 10px;}
+    @media(max-width:850px){.list-side{flex-wrap:wrap;}.list-side .wa-share{flex-shrink:0;}}
+    @media(max-width:420px){.compact-top-tools .wa-share{width:29px;padding:4px;} .compact-top-tools .wa-share span{display:none;}}
+
   </style>
 </head>
 <body class="min-h-screen pb-10">
@@ -1355,10 +1365,38 @@
     document.addEventListener('error',e=>{
       if(e.target?.matches?.('.ad-image img'))e.target.parentElement.hidden=true;
     },true);
+
+    const RADAR_SHARE_URL='https://hazemalamayreh.github.io/amman-radar/';
+    function offerShareText(tab,i){
+      const m=shortCardModel(tab,i),full=entryModel(tab,i),link=itemLink(tab,i,full);
+      const lines=['*'+(m.title||full.title)+'*'];
+      if(m.meta)lines.push(m.meta);
+      const description=(m.hint||full.hint);
+      if(description && !lines.some(x=>x.includes(description)))lines.push(description);
+      const raw=i.Price_After_JOD||i.Price_JOD||i.Price;
+      const price=displayMoney(raw)|| (nonblank(raw)?shortText(raw,70):'');
+      if(price)lines.push('السعر: '+price);
+      const oldPrice=displayMoney(i.Price_Before_JOD);
+      if(oldPrice && oldPrice!==price)lines.push('السعر السابق: '+oldPrice);
+      const pct=discountNum(i);
+      if(pct!==null)lines.push((/حتى/.test(i.Price_JOD||'')?'خصم حتى ':'الخصم: ')+Math.round(pct*10)/10+'%');
+      const when=prettyDate(i.Event_Date||i.Valid_Until||i.Deadline);
+      if(nonblank(when)&&!lines.some(x=>x.includes(when)))lines.push((i.Event_Date?'الموعد: ':'ساري حتى / آخر موعد: ')+when);
+      if(link.url)lines.push('','رابط العرض: '+link.url);
+      else if(link.source&& !/google\.|bing\.com|duckduckgo\.com|search\.yahoo\.com/i.test(new URL(link.source).hostname))lines.push('','الرابط المباشر غير متوفر؛ صفحة المصدر: '+link.source);
+      else lines.push('','الرابط المباشر غير متوفر حالياً.');
+      lines.push('','لقيته على رادار عمّان: '+RADAR_SHARE_URL);
+      return lines.join('\n');
+    }
+    function whatsappShare(tab,i){
+      const url='https://wa.me/?text='+encodeURIComponent(offerShareText(tab,i));
+      return `<a class="wa-share" data-share="whatsapp" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" aria-label="مشاركة العرض عبر واتساب" title="مشاركة عبر واتساب"><i data-lucide="message-circle"></i><span>واتساب</span></a>`;
+    }
+
     function renderCompactCard(i,idx,tab,fromFavorites=false){
       const full=entryModel(tab,i), m=shortCardModel(tab,i), link=itemLink(tab,i,full), key=getItemKey(tab,i), viewed=isViewed(tab,i), fav=!!state.favorites[key];
       return `<article tabindex="0" class="radar-card compact-card border ${viewed?'is-read':'is-unread'}" data-view-tab="${escapeHTML(tab)}" data-view-index="${idx}" aria-label="${viewed?'إعلان تمت مشاهدته':'إعلان غير مقروء'}">
-        <div class="compact-top"><span class="compact-state">${viewed?'تمت المشاهدة':'غير مقروء'}</span><button type="button" data-action="favorite" data-key="${escapeHTML(key)}" class="compact-fav ${fav?'active':''}" aria-label="${fav?'إزالة من المفضلة':'حفظ في المفضلة'}" aria-pressed="${fav}"><i data-lucide="star" ${fav?'class="fill-amber-400"':''}></i></button></div>
+        <div class="compact-top"><span class="compact-state">${viewed?'تمت المشاهدة':'غير مقروء'}</span><div class="compact-top-tools">${whatsappShare(tab,i)}<button type="button" data-action="favorite" data-key="${escapeHTML(key)}" class="compact-fav ${fav?'active':''}" aria-label="${fav?'إزالة من المفضلة':'حفظ في المفضلة'}" aria-pressed="${fav}"><i data-lucide="star" ${fav?'class="fill-amber-400"':''}></i></button></div></div>
         ${fromFavorites?`<div class="favorite-section-tag">${escapeHTML(TABS[tab]?.label||'')}</div>`:''}
         ${adImage(i,m.title)}
         <div><h3>${escapeHTML(m.title)}</h3>${m.meta?`<div class="compact-meta">${escapeHTML(m.meta)}</div>`:''}${m.hint?`<p class="compact-hint">${escapeHTML(m.hint)}</p>`:''}</div>
@@ -1445,7 +1483,7 @@
       return `<article tabindex="0" class="radar-card compact-card list-card border ${viewed?'is-read':'is-unread'}" data-view-tab="${escapeHTML(tab)}" data-view-index="${idx}" aria-label="${viewed?'إعلان تمت مشاهدته':'إعلان غير مقروء'}">
       ${event?dateTile(i):''}${adImage(i,m.title)}
       <div class="list-main"><div class="list-meta-line"><span class="compact-state">${viewed?'تمت المشاهدة':'غير مقروء'}</span>${event&&i.Category?`<span class="list-category">${escapeHTML(catGroup(tab,i)||i.Category)}</span>`:''}</div><h3>${escapeHTML(m.title)}</h3>${meta?`<div class="compact-meta">${escapeHTML(meta)}</div>`:''}${!event&&m.hint?`<p class="compact-hint">${escapeHTML(m.hint)}</p>`:''}</div>
-      <div class="list-side"><button type="button" data-action="favorite" data-key="${escapeHTML(key)}" class="compact-fav ${fav?'active':''}" aria-label="${fav?'إزالة من المفضلة':'حفظ في المفضلة'}" aria-pressed="${fav}"><i data-lucide="star" ${fav?'class="fill-amber-400"':''}></i></button>${cardPrice(i,m)}<div class="compact-actions"><button type="button" data-action="detail" data-tab-key="${escapeHTML(tab)}" data-index="${idx}">التفاصيل</button>${link.url?`<a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)}</a>`:''}</div>${viewed?`<button type="button" class="read-restore" data-action="mark-unread">إعادة إلى غير المقروء</button>`:''}</div></article>`;
+      <div class="list-side">${whatsappShare(tab,i)}<button type="button" data-action="favorite" data-key="${escapeHTML(key)}" class="compact-fav ${fav?'active':''}" aria-label="${fav?'إزالة من المفضلة':'حفظ في المفضلة'}" aria-pressed="${fav}"><i data-lucide="star" ${fav?'class="fill-amber-400"':''}></i></button>${cardPrice(i,m)}<div class="compact-actions"><button type="button" data-action="detail" data-tab-key="${escapeHTML(tab)}" data-index="${idx}">التفاصيل</button>${link.url?`<a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label)}</a>`:''}</div>${viewed?`<button type="button" class="read-restore" data-action="mark-unread">إعادة إلى غير المقروء</button>`:''}</div></article>`;
     }
 
     function renderCurrentTab(rebuildFacets=true) {
@@ -1538,6 +1576,7 @@
       document.getElementById('modalFooter').innerHTML = `
         <button type="button" data-action="save-note" data-key="${escapeHTML(key)}"
           class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">حفظ الملاحظة</button>
+        ${whatsappShare(tabKey,item)}
         ${linkUrl ? `
           <a href="${escapeHTML(linkUrl)}" target="_blank" rel="noopener noreferrer"
             class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">
@@ -1587,6 +1626,7 @@
     }
 
     document.addEventListener('click', function(e) {
+      if(e.target.closest('a[data-share=whatsapp]'))return;
       const card=e.target.closest('article[data-view-tab]');
       const tab=card?.dataset.viewTab, idx=Number(card?.dataset.viewIndex);
       const item=tab&&state.data[tab]?.[idx];
@@ -1612,7 +1652,7 @@
     });
     document.addEventListener('auxclick',e=>{
       const card=e.target.closest('article[data-view-tab]');
-      if(e.button!==1||!card||!e.target.closest('a[href]'))return;
+      if(e.button!==1||!card||!e.target.closest('a[href]')||e.target.closest('a[data-share=whatsapp]'))return;
       const tab=card.dataset.viewTab,item=state.data[tab]?.[Number(card.dataset.viewIndex)];
       if(item){setViewed(tab,item,true,false);setTimeout(()=>{updateTabCounts();renderCurrentTab(false);},0);}
     });
