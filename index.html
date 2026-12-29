@@ -338,7 +338,7 @@
     </section>
     <div class="radar-layout">
       <aside class="radar-sidebar" aria-label="فلاتر القسم">
-        <div class="sidebar-header"><button type="button" class="mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="facetControls">الفلاتر</button><div><div class="sidebar-eyebrow">تخصيص العرض</div><h2>الفلاتر</h2></div><button id="resetFacets" type="button" class="reset-filters">مسح الفلاتر</button></div>
+        <div class="sidebar-header"><button type="button" class="mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false" aria-controls="facetControls">الفلاتر والترتيب</button><div><div class="sidebar-eyebrow">تخصيص العرض</div><h2>الفلاتر</h2></div><button id="resetFacets" type="button" class="reset-filters">مسح الفلاتر</button></div>
         <div class="sidebar-count" id="resultCount" aria-live="polite"></div>
         <div id="facetControls" class="facet-controls"></div>
       </aside>
@@ -1174,9 +1174,14 @@
         }
         const hint=document.createElement('div');hint.className='facet-hint';hint.textContent='يعتمد على السعر المعلن؛ العروض ذات السعر غير المحدد لا تدخل في نطاق السعر.';
         w.append(l,box,hint);root.append(w);
-        createSelect(root,'sort','ترتيب السعر',[['asc','الأقل سعراً أولاً'],['desc','الأعلى سعراً أولاً']],vals,'الأحدث أولاً');
-      }else {['band','min','max','sort'].forEach(k=>delete vals[k]);}
-      if(items.some(i=>discountNum(i)!==null)){
+      }else {['band','min','max'].forEach(k=>delete vals[k]);}
+      const hasDiscount=items.some(i=>discountNum(i)!==null);
+      const sortOptions=[['newest','الأحدث أولاً']];
+      if(items.some(i=>savingAmount(i)!==null))sortOptions.push(['saving','أكبر توفير بالدينار']);
+      if(priced.length)sortOptions.push(['asc','الأقل سعراً أولاً'],['desc','الأعلى سعراً أولاً']);
+      if(eventSection(tab))sortOptions.push(['date','أقرب موعد أولاً']);
+      createSelect(root,'sort','ترتيب العروض',sortOptions,vals,hasDiscount?'أعلى نسبة خصم أولاً':eventSection(tab)?'أقرب موعد أولاً':'الترتيب الافتراضي');
+      if(hasDiscount){
         const known=items.map(discountNum).filter(n=>n!==null);
         const discounts=[0,10,20,30,40,50,60,70].map(n=>[String(n),`${n}% فأكثر (${known.filter(x=>x+1e-7>=n).length})`]).filter(([,label])=>!label.endsWith('(0)'));
         createSelect(root,'discount','نسبة الخصم',discounts,vals,'كل الخصومات');
@@ -1436,6 +1441,27 @@
     document.getElementById('globalFavoritesButton').addEventListener('click',()=>showFavorites(!state.favoritesOpen));
     document.getElementById('closeFavorites').addEventListener('click',()=>showFavorites(false));
 
+    // Use advertised amounts only; ranges and unpriced offers are not exact savings.
+    function savingAmount(i){
+      const exact=v=>{const x=arabicDigits(v);return /^\s*[0-9][0-9,]*(?:\.[0-9]+)?\s*(?:د\.?أ|JOD|دينار)?\s*$/i.test(x)?priceNum(x):null;};
+      const before=exact(i.Price_Before_JOD),after=exact(i.Price_After_JOD||i.Price_JOD||i.Price);
+      return before!==null&&after!==null&&before>=after?before-after:null;
+    }
+    function compareKnown(x,y,descending=true){
+      if(x===null)return y===null?0:1;
+      if(y===null)return -1;
+      return descending?y-x:x-y;
+    }
+    function offerSort(a,b,mode,tab){
+      const x=a.item,y=b.item;
+      const byDate=()=>eventDateKey(x).localeCompare(eventDateKey(y));
+      const byNewest=()=>String(y.First_Seen_Date||y.Last_Checked_Date||'').localeCompare(String(x.First_Seen_Date||x.Last_Checked_Date||''))||a.origIdx-b.origIdx;
+      if(mode==='asc'||mode==='desc')return compareKnown(itemPrice(x),itemPrice(y),mode==='desc')||a.origIdx-b.origIdx;
+      if(mode==='newest')return byNewest();
+      if(mode==='date')return byDate()||a.origIdx-b.origIdx;
+      if(mode==='saving')return compareKnown(savingAmount(x),savingAmount(y))||compareKnown(discountNum(x),discountNum(y))||a.origIdx-b.origIdx;
+      return compareKnown(discountNum(x),discountNum(y))||compareKnown(savingAmount(x),savingAmount(y))||(eventSection(tab)?byDate():0)||a.origIdx-b.origIdx;
+    }
     function getFilteredItems() {
       const tab=state.activeTab, items=state.data[tab]||[], v=selectedFacets(), defs=getFacetDefs(tab,items);
       const list=items.map((item,origIdx)=>({item,origIdx})).filter(({item})=>{
@@ -1450,7 +1476,7 @@
         if(v.discount!==undefined&&v.discount!==''){const d=discountNum(item);if(d===null||d+1e-7<Number(v.discount))return false;}
         return true;
       });
-      if(v.sort)list.sort((a,b)=>{const x=itemPrice(a.item),y=itemPrice(b.item);if(x===null)return y===null?0:1;if(y===null)return -1;return v.sort==='asc'?x-y:y-x;});
+      list.sort((a,b)=>offerSort(a,b,v.sort||'',tab));
       return list;
     }
     document.getElementById('resetFacets').addEventListener('click',()=>{state.facets[state.activeTab]=Object.create(null);state.filter='all';updateActiveStyles();renderCurrentTab();});
@@ -1463,7 +1489,9 @@
     function updateLayoutUI(tab){
       const layout=getLayout(tab);
       document.getElementById('activeSectionTitle').textContent=TABS[tab]?.label||'';
-      document.getElementById('sectionLayoutHint').textContent='استكشف الفرص واختر الإعلان للتفاصيل';
+      const sort=selectedFacets().sort||'', hasDiscount=(state.data[tab]||[]).some(i=>discountNum(i)!==null);
+      const sortLabels={asc:'الأقل سعراً أولاً',desc:'الأعلى سعراً أولاً',saving:'أكبر توفير بالدينار أولاً',newest:'الأحدث أولاً',date:'أقرب موعد أولاً'};
+      document.getElementById('sectionLayoutHint').textContent=sortLabels[sort]||(hasDiscount?'أعلى نسبة خصم أولاً':eventSection(tab)?'أقرب موعد أولاً':'استكشف الفرص واختر الإعلان للتفاصيل');
       document.getElementById('viewCards').setAttribute('aria-pressed',String(layout==='cards'));
       document.getElementById('viewList').setAttribute('aria-pressed',String(layout==='list'));
       document.getElementById('cardsContainer').dataset.density='standard';
@@ -1491,7 +1519,7 @@
       updateLayoutUI(tab);
       if(rebuildFacets)renderFacets();
       const list = getFilteredItems();
-      if(eventSection(tab)&&!selectedFacets().sort)list.sort((a,b)=>eventDateKey(a.item).localeCompare(eventDateKey(b.item)));
+
       document.getElementById('resultCount').textContent='عرض ' + list.length + ' من ' + (state.data[tab]||[]).length + ' نتيجة';
       const container = document.getElementById('cardsContainer');
       const empty = document.getElementById('emptyState');
